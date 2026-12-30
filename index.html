@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>صيانة البطانية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+:root{
+  --green:#0b4f3c; --green-2:#13795b; --ink:#12211c; --muted:#5c6b66;
+  --bg:#f2f5f4; --card:#ffffff; --line:#d9e2df;
+  --sudden:#b3261e; --sudden-bg:#fdecea; --prev:#0f5ea8; --prev-bg:#e8f1fb;
+  --warn:#8a5a00; --warn-bg:#fff4d6;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.topbar{
+  position:sticky; top:0; z-index:20; background:var(--green); color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.14);
+}
+.topbar h1{margin:0; font-size:19px; font-weight:700}
+.topbar .sub{font-size:12.5px; opacity:.85; margin-top:2px}
+main{padding:12px 12px 4px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:12px}
+.card h2{margin:0 0 10px; font-size:16px; font-weight:700}
+.card .hint{font-size:12.5px; color:var(--muted); margin:6px 0 0}
+.row{display:flex; gap:10px}
+.row > *{flex:1; min-width:0}
+label{display:block; font-size:13.5px; font-weight:600; color:#33433d; margin:12px 0 6px}
+label:first-child{margin-top:0}
+input,select,textarea,button{font-family:inherit; font-size:16px}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+  width:100%; min-height:50px; padding:10px 12px; border:1px solid var(--line);
+  border-radius:12px; background:#fbfdfc; color:var(--ink);
+}
+textarea{min-height:74px; resize:vertical; line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2); outline-offset:1px}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:50px; padding:0 16px; border-radius:12px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); font-weight:700; cursor:pointer;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--green); border-color:var(--green); color:#fff}
+.btn-ghost{background:#eef3f1}
+.btn-danger{background:#fff; border-color:#e3b4b0; color:var(--sudden)}
+.btn-block{width:100%}
+.btn-sm{min-height:40px; padding:0 12px; font-size:14px; border-radius:10px}
+.type-toggle{display:flex; gap:10px}
+.type-toggle button{
+  flex:1; min-height:58px; border-radius:12px; border:2px solid var(--line); background:#fff;
+  font-size:17px; font-weight:700; color:var(--muted); cursor:pointer;
+}
+.type-toggle button[aria-pressed=true].sudden{border-color:var(--sudden); background:var(--sudden-bg); color:var(--sudden)}
+.type-toggle button[aria-pressed=true].prev{border-color:var(--prev); background:var(--prev-bg); color:var(--prev)}
+.stats{display:flex; gap:10px; margin-bottom:12px}
+.stat{flex:1; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 10px; text-align:center}
+.stat .num{font-size:24px; font-weight:800; line-height:1.2}
+.stat .lbl{font-size:12.5px; color:var(--muted); margin-top:2px}
+.stat.s .num{color:var(--sudden)}
+.stat.p .num{color:var(--prev)}
+table{width:100%; border-collapse:collapse; font-size:14.5px}
+th,td{padding:9px 6px; border-bottom:1px solid var(--line); text-align:right}
+th{background:#eef3f1; font-size:13px; color:#2c3d37; font-weight:700}
+tfoot td{font-weight:800; background:#eef3f1; border-top:2px solid var(--green); border-bottom:none}
+td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap}
+.chip{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12.5px; font-weight:700}
+.chip.s{background:var(--sudden-bg); color:var(--sudden)}
+.chip.p{background:var(--prev-bg); color:var(--prev)}
+.item{
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px;
+  margin-bottom:9px; cursor:pointer;
+}
+.item .l1{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.item .m{font-weight:700; font-size:15.5px}
+.item .meta{font-size:12.5px; color:var(--muted); margin-top:4px}
+.item .desc{font-size:14px; margin-top:6px; color:#24332e}
+.empty{text-align:center; color:var(--muted); padding:26px 12px; font-size:14.5px}
+.tabbar{
+  position:fixed; bottom:0; right:0; left:0; z-index:30; display:flex;
+  background:#fff; border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -2px 10px rgba(0,0,0,.06);
+}
+.tabbar button{
+  flex:1; border:0; background:transparent; padding:8px 2px 7px; min-height:64px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer;
+}
+.tabbar button .ic{font-size:19px; line-height:1}
+.tabbar button[aria-selected=true]{color:var(--green); background:#f2f8f6}
+.weeknav{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+.weeknav .lab{flex:1; text-align:center; font-weight:800; font-size:15px}
+.weeknav .lab small{display:block; font-weight:600; font-size:12px; color:var(--muted)}
+.toast{
+  position:fixed; top:calc(70px + env(safe-area-inset-top)); right:12px; left:12px;
+  background:#12211c; color:#fff; padding:12px 14px; border-radius:12px; font-size:14.5px;
+  opacity:0; pointer-events:none; transition:opacity .18s; z-index:50; text-align:center;
+}
+.toast.show{opacity:.96}
+.note{background:var(--warn-bg); border:1px solid #f0dca6; color:#5a3d00; border-radius:12px; padding:10px 12px; font-size:13px}
+.note b{color:#4a3200}
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:60; display:none; align-items:flex-end}
+.modal.show{display:flex}
+.sheet{background:#fff; width:100%; border-radius:18px 18px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom)); max-height:86vh; overflow:auto}
+.sheet h3{margin:0 0 10px; font-size:17px}
+.sheet .actions{position:sticky; bottom:-1px; background:#fff; padding:10px 0 2px}
+.kv{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:14.5px}
+.kv span:first-child{color:var(--muted)}
+.list-line{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.list-line:last-child{border-bottom:0}
+.list-line .nm{font-weight:600; font-size:15px}
+.list-line .sub2{font-size:12.5px; color:var(--muted)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1 id="scrTitle">صيانة البطانية</h1>
+  <div class="sub" id="scrSub">مصنع البطانية — قسم الميكانيكا</div>
+</header>
+<main>
+<!-- ============ الرئيسية ============ -->
+<section id="scr-home" class="screen active">
+  <div class="stats">
+    <div class="stat s"><div class="num" id="hSud">0</div><div class="lbl">فجائي (ساعة)</div></div>
+    <div class="stat p"><div class="num" id="hPrev">0</div><div class="lbl">وقائي (ساعة)</div></div>
+    <div class="stat"><div class="num" id="hCount">0</div><div class="lbl">عدد الأعطال</div></div>
+  </div>
+  <div class="card" style="padding:10px">
+    <div class="hint" id="hWeek" style="margin:0 4px 8px;text-align:center"></div>
+  </div>
+  <button class="btn btn-primary btn-block" id="btnQuickAdd" style="margin-bottom:12px;min-height:56px;font-size:17px">+ تسجيل عطل</button>
+  <div class="card">
+    <h2>التوب 5 ماكينات في التوقف</h2>
+    <div id="topMachines"></div>
+    <p class="hint">مجموع ساعات التوقف لهذا الأسبوع (السبت إلى الخميس)، قبل التقريب.</p>
+  </div>
+</section>
+
+<!-- ============ تسجيل عطل ============ -->
+<section id="scr-new" class="screen">
+  <form id="entryForm" class="card" autocomplete="off">
+    <label for="fDate">التاريخ</label>
+    <input type="date" id="fDate" required>
+
+    <label for="fDept">القسم</label>
+    <select id="fDept" required></select>
+
+    <label for="fSearch">كود الماكينة — ابحث بالكود أو الاسم</label>
+    <input type="search" id="fSearch" placeholder="مثال: 1301001 أو رام">
+    <select id="fMachine" style="margin-top:8px"></select>
+
+    <label>نوع الصيانة</label>
+    <div class="type-toggle" role="group">
+      <button type="button" class="sudden" id="btnSudden" aria-pressed="true">فجائي</button>
+      <button type="button" class="prev" id="btnPrev" aria-pressed="false">وقائي</button>
+    </div>
+
+    <label>مدة التوقف</label>
+    <div class="row">
+      <div>
+        <input type="number" id="fHours" min="0" max="999" step="1" inputmode="numeric" placeholder="ساعات">
+      </div>
+      <div>
+        <input type="number" id="fMins" min="0" max="59" step="1" inputmode="numeric" placeholder="دقايق">
+      </div>
+    </div>
+    <p class="hint">ساعات ودقايق منفصلة، زي شيت التوقيت بتاعك.</p>
+
+    <label for="fDesc">وصف العطل</label>
+    <textarea id="fDesc" placeholder="إيه اللي حصل بالظبط"></textarea>
+
+    <label for="fAction">الإجراء المتخذ</label>
+    <textarea id="fAction" placeholder="عملت إيه"></textarea>
+
+    <label for="fTech">الفني</label>
+    <input type="text" id="fTech" placeholder="اسم الفني">
+
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;min-height:56px;font-size:17px">حفظ العطل</button>
+    <p class="hint" style="text-align:center">بيتحفظ على الموبايل، وبيشتغل من غير نت.</p>
+  </form>
+</section>
+
+<!-- ============ الأعطال ============ -->
+<section id="scr-list" class="screen">
+  <div class="card">
+    <label for="lWeek" style="margin-top:0">الأسبوع</label>
+    <select id="lWeek" style="margin-bottom:4px"></select>
+    <label for="lDept">القسم</label>
+    <select id="lDept" style="margin-bottom:4px"></select>
+    <label for="lMachine">الماكينة</label>
+    <input type="search" id="lMachine" placeholder="كود أو اسم الماكينة — سيبه فاضي للكل">
+  </div>
+  <div id="listCount" class="hint" style="margin:0 4px 8px"></div>
+  <div id="listBody"></div>
+</section>
+
+<!-- ============ التقرير الأسبوعي ============ -->
+<section id="scr-report" class="screen">
+  <div class="card" style="padding:12px">
+    <div class="weeknav">
+      <button class="btn btn-sm" id="wkPrev" aria-label="الأسبوع السابق">›</button>
+      <div class="lab" id="wkLabel"></div>
+      <button class="btn btn-sm" id="wkNext" aria-label="الأسبوع التالي">‹</button>
+    </div>
+    <div class="hint" style="text-align:center">الأسبوع من السبت إلى الخميس.</div>
+  </div>
+  <div class="card" style="padding:10px">
+    <table id="repTable">
+      <thead>
+        <tr><th>القسم</th><th class="num">فجائي</th><th class="num">وقائي</th><th class="num">الإجمالي</th></tr>
+      </thead>
+      <tbody id="repBody"></tbody>
+      <tfoot id="repFoot"></tfoot>
+    </table>
+  </div>
+  <div class="note" id="repNote" style="margin-bottom:12px"></div>
+  <button class="btn btn-primary btn-block" id="btnExportXlsx" style="margin-bottom:10px">تصدير التقرير (Excel)</button>
+  <button class="btn btn-ghost btn-block" id="btnExportCsv" style="margin-bottom:12px">تصدير CSV</button>
+</section>
+
+<!-- ============ الإعدادات ============ -->
+<section id="scr-settings" class="screen">
+  <div class="card">
+    <h2>الأقسام</h2>
+    <div id="deptList"></div>
+    <div class="row" style="margin-top:12px">
+      <input type="text" id="newDept" placeholder="اسم قسم جديد">
+      <button class="btn btn-ghost" id="btnAddDept" style="flex:0 0 auto">إضافة</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>الماكينات</h2>
+    <p class="hint" style="margin:0 0 8px">كارتة حياة الماكينات: الكود والاسم والقسم.</p>
+    <button class="btn btn-ghost btn-block" id="btnImportMachines" style="margin-bottom:10px">استيراد ماكينات من ملف</button>
+    <input type="file" id="importFile" class="sr" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+    <div class="row" style="margin-bottom:10px">
+      <input type="search" id="mSearch" placeholder="بحث بالكود أو الاسم">
+    </div>
+    <div id="machineList" style="max-height:320px;overflow:auto"></div>
+    <div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px">
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="newCode" placeholder="كود الماكينة" inputmode="numeric">
+        <input type="text" id="newName" placeholder="اسم الماكينة">
+      </div>
+      <div class="row">
+        <select id="newMachineDept"></select>
+        <button class="btn btn-ghost" id="btnAddMachine" style="flex:0 0 auto">إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>النسخة الاحتياطية</h2>
+    <p class="hint" id="dbInfo" style="margin-top:0"></p>
+    <button class="btn btn-primary btn-block" id="btnBackup" style="margin-bottom:10px">تصدير نسخة كاملة (ملف)</button>
+    <button class="btn btn-ghost btn-block" id="btnRestore" style="margin-bottom:8px">استرجاع من نسخة</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="sr">
+    <p class="hint">الاسترجاع بيمسح كل اللي على الموبايل ويحط مكانه محتوى الملف. النسخة بتحتوي الأقسام والماكينات وكل الأعطال.</p>
+  </div>
+
+  <div class="card">
+    <h2>طريقة الحساب</h2>
+    <p class="hint" id="roundRule" style="margin-top:0"></p>
+    <p class="hint">الداتا كلها على الموبايل ده لوحده. لو الموبايل ضاع أو اتغيّر، مفيش استرجاع غير من ملف نسخة احتياطية — صدّر نسخة كل فترة واحفظها على درايف أو ابعتها لنفسك.</p>
+    <p class="hint" id="appVer"></p>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" role="tablist">
+  <button role="tab" data-screen="home" aria-selected="true"><span class="ic">⌂</span>الرئيسية</button>
+  <button role="tab" data-screen="new" aria-selected="false"><span class="ic">＋</span>تسجيل عطل</button>
+  <button role="tab" data-screen="list" aria-selected="false"><span class="ic">≡</span>الأعطال</button>
+  <button role="tab" data-screen="report" aria-selected="false"><span class="ic">▦</span>التقرير</button>
+  <button role="tab" data-screen="settings" aria-selected="false"><span class="ic">⚙</span>الإعدادات</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+"use strict";
+/* ============================================================
+   صيانة البطانية — v1 (موبايل، بدون نت، بدون حساب)
+   كل القراءة والكتابة بتمر من Store. لما نضيف مزامنة بعدين
+   (شبكة المصنع أو سيرفر)، بنضيف push/pull جوه Store بس.
+   كل سجل فيه id (UUID) و updatedAt، وده اللي المزامنة هتحتاجه.
+   ============================================================ */
+
+/* ---------- أدوات عامة ---------- */
+function uuid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
+}
+function nowISO(){ return new Date().toISOString(); }
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function d2(iso){ var p = String(iso).split('-'); return new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0); }
+function isoOf(dt){
+  return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+}
+function addDays(iso, n){ var dt = d2(iso); dt.setDate(dt.getDate()+n); return isoOf(dt); }
+var AR_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtDate(iso){ var p = String(iso).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function fmtDateShort(iso){ var p = String(iso).split('-'); return +p[2] + ' ' + AR_MONTHS[+p[1]-1]; }
+
+/* الأسبوع: السبت إلى الخميس. الجمعة راحة وبتتحسب على أسبوع السبت اللي قبلها. */
+function weekOf(iso){
+  var dt = d2(iso);
+  var dow = dt.getDay();              /* 0=الأحد .. 6=السبت */
+  var back = (dow + 1) % 7;           /* عدد الأيام من السبت */
+  var start = addDays(iso, -back);
+  var end = addDays(start, 5);        /* الخميس */
+  return { start: start, end: end };
+}
+function weekLabel(w){
+  return 'السبت ' + fmtDateShort(w.start) + ' — الخميس ' + fmtDateShort(w.end);
+}
+
+/* ---------- التقريب: قريب من نص ساعة → نص، قريب من ساعة → ساعة ---------- */
+/* مقبول من المستخدم: 20–40 دقيقة = 0.5 ساعة، ومن 45 دقيقة لـ1:30 = ساعة، وعلى نفس المنوال. */
+function roundHours(minutes){
+  var m = Number(minutes) || 0;
+  if (m <= 0) return 0;
+  for (var h = 60; h <= 60000; h += 60){
+    if (m >= h - 15 && m <= h + 30) return h / 60;
+  }
+  var r = Math.round(m / 30) / 2;
+  return r === 0 ? 0.5 : r;
+}
+function fmtH(n){
+  var v = Math.round(Number(n) * 100) / 100;
+  return (Math.abs(v - Math.round(v)) < 0.001) ? String(Math.round(v)) : v.toFixed(2).replace(/0$/,'');
+}
+function fmtHM(totalMinutes){
+  var m = Math.round(Number(totalMinutes) || 0);
+  var h = Math.floor(m / 60), mm = m % 60;
+  if (h > 0) return h + ':' + String(mm).padStart(2, '0') + ' س';
+  return mm + ' د';
+}
+
+/* ---------- التخزين ---------- */
+var Store = (function(){
+  var KEY = 'mnt_db_v1';
+  var db = null;
+
+  var SEED_DEPTS = [
+    { id:'dep-sewing',    name:'الحياكه' },
+    { id:'dep-plumbing',  name:'السباكه' },
+    { id:'dep-carding',   name:'الكرد' },
+    { id:'dep-cutters',   name:'المقصات' },
+    { id:'dep-circular',  name:'النسيج الدائري' },
+    { id:'dep-printing',  name:'المطبعه' },
+    { id:'dep-finishing', name:'التجهيز' },
+    { id:'dep-raschel',   name:'الراشل' }
+  ];
+
+  function blank(){
+    return { version:1, createdAt:nowISO(), updatedAt:nowISO(), departments:[], machines:[], breakdowns:[] };
+  }
+  function seed(){
+    var d = blank();
+    d.departments = SEED_DEPTS.map(function(x, i){
+      return { id:x.id, name:x.name, order:i, updatedAt:nowISO() };
+    });
+    return d;
+  }
+  function normalize(d){
+    if (!d || typeof d !== 'object') return seed();
+    d.version = d.version || 1;
+    d.departments = Array.isArray(d.departments) ? d.departments : [];
+    d.machines = Array.isArray(d.machines) ? d.machines : [];
+    d.breakdowns = Array.isArray(d.breakdowns) ? d.breakdowns : [];
+    return d;
+  }
+  function load(){
+    if (db) return db;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { db = normalize(JSON.parse(raw)); return db; }
+    } catch (e) { console.warn('قراءة الداتا فشلت', e); }
+    db = seed(); save();
+    return db;
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      return true;
+    } catch (e) {
+      alert('مش قادر أحفظ على الموبايل. المساحة ممكن تكون مليانة.');
+      return false;
+    }
+  }
+  function data(){ return load(); }
+
+  /* أقسام */
+  function addDept(name){
+    name = String(name || '').trim();
+    if (!name) return null;
+    var d = load();
+    var ex = d.departments.filter(function(x){ return x.name === name; })[0];
+    if (ex) return ex;
+    var rec = { id:uuid(), name:name, order:d.departments.length, updatedAt:nowISO() };
+    d.departments.push(rec); save(); return rec;
+  }
+  function renameDept(id, name){
+    var d = load(), it = d.departments.filter(function(x){ return x.id === id; })[0];
+    if (!it) return false;
+    it.name = String(name).trim() || it.name; it.updatedAt = nowISO(); save(); return true;
+  }
+  function removeDept(id){
+    var d = load();
+    d.departments = d.departments.filter(function(x){ return x.id !== id; });
+    d.machines = d.machines.filter(function(x){ return x.deptId !== id; });
+    save();
+  }
+
+  /* ماكينات */
+  function addMachine(code, name, deptId){
+    code = String(code || '').trim(); name = String(name || '').trim();
+    if (!code && !name) return null;
+    var d = load();
+    var rec = { id:uuid(), code:code, name:name || code, deptId:deptId || '', updatedAt:nowISO() };
+    d.machines.push(rec); save(); return rec;
+  }
+  function updateMachine(id, patch){
+    var d = load(), m = d.machines.filter(function(x){ return x.id === id; })[0];
+    if (!m) return false;
+    Object.keys(patch).forEach(function(k){ m[k] = patch[k]; });
+    m.updatedAt = nowISO(); save(); return true;
+  }
+  function removeMachine(id){
+    var d = load();
+    d.machines = d.machines.filter(function(x){ return x.id !== id; });
+    save();
+  }
+
+  /* أعطال */
+  function addBreakdown(rec){
+    var d = load();
+    var row = {
+      id: uuid(),
+      date: rec.date || todayISO(),
+      deptId: rec.deptId || '',
+      machineId: rec.machineId || '',
+      type: rec.type === 'preventive' ? 'preventive' : 'sudden',
+      hours: Math.max(0, Math.floor(Number(rec.hours) || 0)),
+      minutes: Math.min(59, Math.max(0, Math.floor(Number(rec.minutes) || 0))),
+      desc: String(rec.desc || ''),
+      action: String(rec.action || ''),
+      tech: String(rec.tech || ''),
+      createdAt: nowISO(),
+      updatedAt: nowISO()
+    };
+    d.breakdowns.push(row); save(); return row;
+  }
+  function removeBreakdown(id){
+    var d = load();
+    d.breakdowns = d.breakdowns.filter(function(x){ return x.id !== id; });
+    save();
+  }
+
+  /* نسخة احتياطية */
+  function exportJSON(){
+    var d = load();
+    return JSON.stringify({ app:'maintenance-blanket', version:1, exportedAt:nowISO(), db:d }, null, 1);
+  }
+  function importJSON(text){
+    var obj = JSON.parse(text);
+    var incoming = obj && obj.db ? obj.db : obj;
+    if (!incoming || !Array.isArray(incoming.departments) || !Array.isArray(incoming.breakdowns)){
+      throw new Error('الملف ده مش نسخة صالحة');
+    }
+    db = normalize(incoming);
+    db.updatedAt = nowISO();
+    save();
+    return { departments:db.departments.length, machines:db.machines.length, breakdowns:db.breakdowns.length };
+  }
+  function resetAll(){ db = seed(); save(); }
+
+  return {
+    data:data, save:save, load:load,
+    addDept:addDept, renameDept:renameDept, removeDept:removeDept,
+    addMachine:addMachine, updateMachine:updateMachine, removeMachine:removeMachine,
+    addBreakdown:addBreakdown, removeBreakdown:removeBreakdown,
+    exportJSON:exportJSON, importJSON:importJSON, resetAll:resetAll
+  };
+})();
+
+/* ---------- استعلامات ---------- */
+function deptName(id){
+  var d = Store.data(), x = d.departments.filter(function(y){ return y.id === id; })[0];
+  return x ? x.name : '—';
+}
+function machineById(id){
+  return Store.data().machines.filter(function(y){ return y.id === id; })[0] || null;
+}
+function machinesOfDept(deptId){
+  return Store.data().machines.filter(function(m){ return !deptId || m.deptId === deptId; });
+}
+function inWeek(rec, w){ return rec.date >= w.start && rec.date <= w.end; }
+function totalMinutes(rec){ return (Number(rec.hours)||0)*60 + (Number(rec.minutes)||0); }
+
+function weekTotals(w){
+  var rows = Store.data().breakdowns.filter(function(r){ return inWeek(r, w); });
+  var sMin = 0, pMin = 0, count = 0;
+  rows.forEach(function(r){
+    count++;
+    if (r.type === 'preventive') pMin += totalMinutes(r); else sMin += totalMinutes(r);
+  });
+  return { rows:rows, suddenMin:sMin, prevMin:pMin, count:count,
+           suddenH:roundHours(sMin), prevH:roundHours(pMin) };
+}
+
+function deptTotals(w){
+  var d = Store.data();
+  return d.departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); }).map(function(dep){
+    var sMin = 0, pMin = 0, n = 0;
+    d.breakdowns.forEach(function(r){
+      if (r.deptId !== dep.id || !inWeek(r, w)) return;
+      n++;
+      if (r.type === 'preventive') pMin += totalMinutes(r); else sMin += totalMinutes(r);
+    });
+    return { id:dep.id, name:dep.name, suddenMin:sMin, prevMin:pMin, count:n,
+             suddenH:roundHours(sMin), prevH:roundHours(pMin) };
+  });
+}
+
+function topMachines(w, limit){
+  var agg = {};
+  Store.data().breakdowns.forEach(function(r){
+    if (!inWeek(r, w)) return;
+    var key = r.machineId || ('code:' + (r.machineCode || 'بدون'));
+    var m = r.machineId ? machineById(r.machineId) : null;
+    var label = m ? (m.code ? m.code + ' — ' + m.name : m.name) : 'بدون كود ماكينة';
+    if (!agg[key]) agg[key] = { label:label, minutes:0, count:0 };
+    agg[key].minutes += totalMinutes(r);
+    agg[key].count++;
+  });
+  return Object.keys(agg).map(function(k){ return agg[k]; })
+    .sort(function(a,b){ return b.minutes - a.minutes; })
+    .slice(0, limit || 5);
+}
+</script>
+<script>
+"use strict";
+/* ---------- حالة الشاشة ---------- */
+var state = {
+  screen: 'home',
+  entryType: 'sudden',
+  repWeek: weekOf(todayISO()).start,
+  listWeek: weekOf(todayISO()).start
+};
+
+var $ = function(id){ return document.getElementById(id); };
+
+function showToast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function openSheet(html){
+  $('sheet').innerHTML = html;
+  $('modal').classList.add('show');
+}
+function closeSheet(){ $('modal').classList.remove('show'); $('sheet').innerHTML = ''; }
+$('modal').addEventListener('click', function(e){ if (e.target === $('modal')) closeSheet(); });
+
+var TITLES = {
+  home:     ['صيانة البطانية', 'مصنع البطانية — قسم الميكانيكا'],
+  'new':    ['تسجيل عطل', 'البيانات بتتحفظ على الموبايل'],
+  list:     ['الأعطال', 'كل الأعطال المسجلة'],
+  report:   ['التقرير الأسبوعي', 'فجائي ووقائي لكل قسم'],
+  settings: ['الإعدادات', 'أقسام، ماكينات، نسخة احتياطية']
+};
+
+function go(screen){
+  state.screen = screen;
+  ['home','new','list','report','settings'].forEach(function(s){
+    $('scr-' + s).classList.toggle('active', s === screen);
+  });
+  document.querySelectorAll('.tabbar button').forEach(function(b){
+    b.setAttribute('aria-selected', String(b.dataset.screen === screen));
+  });
+  var t = TITLES[screen] || TITLES.home;
+  $('scrTitle').textContent = t[0];
+  $('scrSub').textContent = t[1];
+  window.scrollTo(0, 0);
+  if (screen === 'home') renderHome();
+  if (screen === 'list') renderList();
+  if (screen === 'report') renderReport();
+  if (screen === 'settings') renderSettings();
+  if (screen === 'new') prepareEntry();
+}
+document.querySelectorAll('.tabbar button').forEach(function(b){
+  b.addEventListener('click', function(){ go(b.dataset.screen); });
+});
+
+/* ---------- الرئيسية ---------- */
+function renderHome(){
+  var w = weekOf(todayISO());
+  var t = weekTotals(w);
+  $('hSud').textContent = fmtH(t.suddenH);
+  $('hPrev').textContent = fmtH(t.prevH);
+  $('hCount').textContent = String(t.count);
+  $('hWeek').textContent = 'الأسبوع الحالي: ' + weekLabel(w);
+
+  var top = topMachines(w, 5);
+  var box = $('topMachines');
+  if (!top.length){
+    box.innerHTML = '<div class="empty">مفيش أعطال مسجلة الأسبوع ده.</div>';
+    return;
+  }
+  var html = '<table><thead><tr><th>الماكينة</th><th class="num">ساعات</th><th class="num">مرات</th></tr></thead><tbody>';
+  top.forEach(function(m){
+    html += '<tr><td>' + esc(m.label) + '</td><td class="num">' + fmtHM(m.minutes) + '</td><td class="num">' + m.count + '</td></tr>';
+  });
+  box.innerHTML = html + '</tbody></table>';
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+$('btnQuickAdd').addEventListener('click', function(){ go('new'); });
+
+/* ---------- تسجيل عطل ---------- */
+function fillDeptSelects(){
+  var d = Store.data();
+  var depts = d.departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  var opts = depts.map(function(x){ return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('');
+  $('fDept').innerHTML = opts;
+  $('newMachineDept').innerHTML = opts;
+  $('lDept').innerHTML = '<option value="">كل الأقسام</option>' + opts;
+}
+function fillMachineSelect(){
+  var deptId = $('fDept').value;
+  var q = ($('fSearch').value || '').trim().toLowerCase();
+  var list = machinesOfDept(deptId).filter(function(m){
+    if (!q) return true;
+    return (String(m.code).toLowerCase().indexOf(q) >= 0) || (String(m.name).toLowerCase().indexOf(q) >= 0);
+  }).sort(function(a,b){ return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true }); });
+
+  var html = '';
+  if (!list.length){
+    var anyM = machinesOfDept(deptId).length;
+    html = '<option value="">' + (anyM ? 'مفيش نتيجة للبحث' : 'مفيش ماكينات للقسم — ضيفها من الإعدادات') + '</option>';
+  } else {
+    html = list.map(function(m){
+      var label = (m.code ? m.code : '') + (m.code && m.name ? ' — ' : '') + m.name;
+      return '<option value="' + m.id + '">' + esc(label) + '</option>';
+    }).join('');
+  }
+  html += '<option value="">بدون كود ماكينة</option>';
+  $('fMachine').innerHTML = html;
+}
+function prepareEntry(){
+  fillDeptSelects();
+  if (!$('fDate').value) $('fDate').value = todayISO();
+  fillMachineSelect();
+  var lastTech = localStorage.getItem('mnt_last_tech') || '';
+  if (!$('fTech').value && lastTech) $('fTech').value = lastTech;
+}
+$('fDept').addEventListener('change', fillMachineSelect);
+$('fSearch').addEventListener('input', fillMachineSelect);
+
+function setType(t){
+  state.entryType = t;
+  $('btnSudden').setAttribute('aria-pressed', String(t === 'sudden'));
+  $('btnPrev').setAttribute('aria-pressed', String(t === 'preventive'));
+}
+$('btnSudden').addEventListener('click', function(){ setType('sudden'); });
+$('btnPrev').addEventListener('click', function(){ setType('preventive'); });
+
+$('entryForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var date = $('fDate').value || todayISO();
+  var deptId = $('fDept').value;
+  if (!deptId){ showToast('اختار القسم الأول'); return; }
+  var h = Number($('fHours').value) || 0;
+  var m = Number($('fMins').value) || 0;
+  if (h === 0 && m === 0){
+    showToast('اكتب مدة التوقف (ساعات أو دقايق)');
+    $('fHours').focus();
+    return;
+  }
+  if (m > 59){ m = 59; }
+  var rec = Store.addBreakdown({
+    date: date, deptId: deptId, machineId: $('fMachine').value,
+    type: state.entryType, hours: h, minutes: m,
+    desc: $('fDesc').value, action: $('fAction').value, tech: $('fTech').value
+  });
+  localStorage.setItem('mnt_last_tech', $('fTech').value || '');
+  $('fHours').value = ''; $('fMins').value = '';
+  $('fDesc').value = ''; $('fAction').value = '';
+  showToast('اتحفظ: ' + deptName(rec.deptId) + ' — ' + fmtHM(totalMinutes(rec)));
+  renderHome();
+});
+
+/* ---------- قائمة الأعطال ---------- */
+function weekOptions(count){
+  var cur = weekOf(todayISO()).start;
+  var out = [];
+  for (var i = 0; i < count; i++){
+    var s = addDays(cur, -7 * i);
+    var wk = weekOf(s);
+    out.push({ start: s, label: fmtDateShort(wk.start) + ' — ' + fmtDateShort(wk.end) + ' ' + wk.end.slice(0,4) });
+  }
+  return out;
+}
+function renderList(){
+  var sel = $('lWeek');
+  if (!sel.options.length){
+    sel.innerHTML = weekOptions(14).map(function(o){
+      return '<option value="' + o.start + '">' + esc(o.label) + '</option>';
+    }).join('');
+    sel.value = state.listWeek;
+  }
+  var prevDept = $('lDept').value;
+  fillDeptSelects();
+  if (prevDept) $('lDept').value = prevDept;
+
+  var w = weekOf(sel.value || todayISO());
+  var deptId = $('lDept').value;
+  var q = ($('lMachine').value || '').trim().toLowerCase();
+
+  var rows = Store.data().breakdowns.filter(function(r){
+    if (!inWeek(r, w)) return false;
+    if (deptId && r.deptId !== deptId) return false;
+    if (q){
+      var m = r.machineId ? machineById(r.machineId) : null;
+      var hay = m ? (m.code + ' ' + m.name).toLowerCase() : '';
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return a.createdAt < b.createdAt ? 1 : -1;
+  });
+
+  $('listCount').textContent = rows.length + ' عطل في ' + weekLabel(w) +
+    (rows.length ? ' — إجمالي ' + fmtHM(rows.reduce(function(s,r){ return s + totalMinutes(r); }, 0)) : '');
+
+  var body = $('listBody');
+  if (!rows.length){
+    body.innerHTML = '<div class="empty">مفيش أعطال في الأسبوع ده بالفلاتر دي.</div>';
+    return;
+  }
+  body.innerHTML = rows.map(function(r){
+    var m = r.machineId ? machineById(r.machineId) : null;
+    var mach = m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة';
+    return '<div class="item" data-id="' + r.id + '">' +
+      '<div class="l1"><span class="m">' + esc(mach) + '</span>' +
+      '<span class="chip ' + (r.type === 'preventive' ? 'p' : 's') + '">' + (r.type === 'preventive' ? 'وقائي' : 'فجائي') + '</span></div>' +
+      '<div class="meta">' + fmtDate(r.date) + ' · ' + esc(deptName(r.deptId)) + ' · ' + fmtHM(totalMinutes(r)) + (r.tech ? ' · ' + esc(r.tech) : '') + '</div>' +
+      (r.desc ? '<div class="desc">' + esc(r.desc) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+$('lWeek').addEventListener('change', function(){ state.listWeek = this.value; renderList(); });
+$('lDept').addEventListener('change', renderList);
+$('lMachine').addEventListener('input', renderList);
+$('listBody').addEventListener('click', function(e){
+  var el = e.target.closest('.item');
+  if (!el) return;
+  var r = Store.data().breakdowns.filter(function(x){ return x.id === el.dataset.id; })[0];
+  if (!r) return;
+  var m = r.machineId ? machineById(r.machineId) : null;
+  var html = '<h3>' + esc(m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة') + '</h3>' +
+    '<div class="kv"><span>التاريخ</span><span>' + fmtDate(r.date) + ' (' + AR_DAYS[d2(r.date).getDay()] + ')</span></div>' +
+    '<div class="kv"><span>القسم</span><span>' + esc(deptName(r.deptId)) + '</span></div>' +
+    '<div class="kv"><span>النوع</span><span>' + (r.type === 'preventive' ? 'وقائي' : 'فجائي') + '</span></div>' +
+    '<div class="kv"><span>مدة التوقف</span><span>' + fmtHM(totalMinutes(r)) + '</span></div>' +
+    '<div class="kv"><span>الفني</span><span>' + esc(r.tech || '—') + '</span></div>' +
+    '<div style="margin-top:12px"><b>وصف العطل</b><div>' + esc(r.desc || '—') + '</div></div>' +
+    '<div style="margin-top:10px"><b>الإجراء المتخذ</b><div>' + esc(r.action || '—') + '</div></div>' +
+    '<div class="row" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="sheetClose">إغلاق</button>' +
+      '<button class="btn btn-danger" id="sheetDel">حذف العطل</button>' +
+    '</div>';
+  openSheet(html);
+  $('sheetClose').onclick = closeSheet;
+  $('sheetDel').onclick = function(){
+    if (!confirm('تحذف العطل ده نهائي؟')) return;
+    Store.removeBreakdown(r.id);
+    closeSheet(); renderList(); renderHome();
+    showToast('اتحذف');
+  };
+});
+
+/* ---------- التقرير ---------- */
+function renderReport(){
+  var w = weekOf(state.repWeek);
+  $('wkLabel').innerHTML = fmtDateShort(w.start) + ' — ' + fmtDateShort(w.end) + ' ' + w.end.slice(0,4) +
+    '<small>' + fmtDate(w.start) + ' إلى ' + fmtDate(w.end) + '</small>';
+  var rows = deptTotals(w);
+  var html = rows.map(function(d){
+    var tot = d.suddenH + d.prevH;
+    return '<tr><td>' + esc(d.name) + '</td>' +
+      '<td class="num">' + d.suddenH.toFixed(2) + '</td>' +
+      '<td class="num">' + d.prevH.toFixed(2) + '</td>' +
+      '<td class="num">' + tot.toFixed(2) + '</td></tr>';
+  }).join('');
+  $('repBody').innerHTML = html;
+  var ts = rows.reduce(function(s,d){ return s + d.suddenH; }, 0);
+  var tp = rows.reduce(function(s,d){ return s + d.prevH; }, 0);
+  $('repFoot').innerHTML = '<tr><td>الإجمالي</td><td class="num">' + ts.toFixed(2) + '</td><td class="num">' +
+    tp.toFixed(2) + '</td><td class="num">' + (ts + tp).toFixed(2) + '</td></tr>';
+
+  var t = weekTotals(w);
+  $('repNote').innerHTML = '<b>طريقة الحساب:</b> كل قسم لوحده، وإجماليه هو مجموع الساعات والدقايق الفعلية ' +
+    'ثم يتقرّب: من 20 لـ40 دقيقة = 0.5 ساعة، ومن 45 دقيقة لـ1:30 = ساعة، وأي إجمالي قريب من ساعة كاملة يتقرّب لساعة، ' +
+    'وغير كده لأقرب نص ساعة، وأي مدة أقل من ربع ساعة بتتحسب نص ساعة (أصغر وحدة في الشيت). الأرقام فوق هي بعد التقريب. ' +
+    'الخام للأسبوع: ' + fmtHM(t.suddenMin) + ' فجائي، ' + fmtHM(t.prevMin) + ' وقائي، ' + t.count + ' عطل.';
+}
+$('wkPrev').addEventListener('click', function(){ state.repWeek = addDays(weekOf(state.repWeek).start, -7); renderReport(); });
+$('wkNext').addEventListener('click', function(){ state.repWeek = addDays(weekOf(state.repWeek).start, 7); renderReport(); });
+</script>
+<script>
+"use strict";
+/* ---------- الإعدادات ---------- */
+function renderSettings(){
+  var d = Store.data();
+  var depts = d.departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  $('deptList').innerHTML = depts.map(function(dep){
+    var n = d.machines.filter(function(m){ return m.deptId === dep.id; }).length;
+    return '<div class="list-line" data-id="' + dep.id + '">' +
+      '<div><div class="nm">' + esc(dep.name) + '</div><div class="sub2">' + n + ' ماكينة</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn btn-sm btn-ghost" data-act="ren">تعديل</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="del">حذف</button>' +
+      '</div></div>';
+  }).join('') || '<div class="empty">مفيش أقسام.</div>';
+
+  $('newMachineDept').innerHTML = depts.map(function(x){
+    return '<option value="' + x.id + '">' + esc(x.name) + '</option>';
+  }).join('');
+
+  renderMachineList();
+  $('dbInfo').textContent = d.breakdowns.length + ' عطل · ' + d.machines.length + ' ماكينة · ' +
+    d.departments.length + ' قسم. آخر تحديث: ' + fmtDate(nowISO().slice(0,10));
+  $('roundRule').textContent = 'إجمالي كل قسم لوحده: الساعات والدقايق بتتجمع، وبعدها يتقرّب — من 20 لـ40 دقيقة = 0.5 ساعة، ' +
+    'ومن 45 دقيقة لـ1:30 = ساعة، وأي إجمالي قريب من ساعة كاملة يتقرّب لساعة، وغير كده لأقرب نص ساعة. ' +
+    'وأي مدة أقل من ربع ساعة بتتحسب نص ساعة. الإجمالي العام في التقرير هو مجموع أرقام الأقسام بعد التقريب.';
+}
+function renderMachineList(){
+  var q = ($('mSearch').value || '').trim().toLowerCase();
+  var list = Store.data().machines.filter(function(m){
+    if (!q) return true;
+    return (String(m.code) + ' ' + String(m.name)).toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a,b){ return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true }); });
+  if (!list.length){
+    $('machineList').innerHTML = '<div class="empty">' + (q ? 'مفيش نتيجة.' : 'مفيش ماكينات لسه — ضيف كود واسم من تحت.') + '</div>';
+    return;
+  }
+  $('machineList').innerHTML = list.map(function(m){
+    return '<div class="list-line" data-id="' + m.id + '">' +
+      '<div><div class="nm">' + esc(m.code || '—') + (m.name && m.name !== m.code ? ' — ' + esc(m.name) : '') + '</div>' +
+      '<div class="sub2">' + esc(deptName(m.deptId)) + '</div></div>' +
+      '<button class="btn btn-sm btn-danger" data-act="del">حذف</button></div>';
+  }).join('');
+}
+$('mSearch').addEventListener('input', renderMachineList);
+$('deptList').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var id = btn.closest('.list-line').dataset.id;
+  var dep = Store.data().departments.filter(function(x){ return x.id === id; })[0];
+  if (!dep) return;
+  if (btn.dataset.act === 'ren'){
+    var nm = prompt('اسم القسم:', dep.name);
+    if (nm && nm.trim() && nm.trim() !== dep.name){
+      Store.renameDept(id, nm.trim()); renderSettings(); showToast('اتعدّل');
+    }
+  } else {
+    if (!confirm('تحذف قسم «' + dep.name + '»؟ الماكينات اللي تحته هتتحذف كمان. الأعطال القديمة هتفضل متسجلة.')) return;
+    Store.removeDept(id); renderSettings(); showToast('اتحذف');
+  }
+});
+$('machineList').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var id = btn.closest('.list-line').dataset.id;
+  var m = machineById(id);
+  if (!m) return;
+  if (!confirm('تحذف الماكينة «' + (m.code || m.name) + '»؟')) return;
+  Store.removeMachine(id); renderMachineList(); showToast('اتحذفت');
+});
+$('btnAddDept').addEventListener('click', function(){
+  var v = ($('newDept').value || '').trim();
+  if (!v){ showToast('اكتب اسم القسم'); return; }
+  Store.addDept(v); $('newDept').value = ''; renderSettings(); showToast('اتضاف: ' + v);
+});
+$('btnAddMachine').addEventListener('click', function(){
+  var code = ($('newCode').value || '').trim();
+  var name = ($('newName').value || '').trim();
+  var deptId = $('newMachineDept').value;
+  if (!code && !name){ showToast('اكتب كود أو اسم الماكينة'); return; }
+  Store.addMachine(code, name, deptId);
+  $('newCode').value = ''; $('newName').value = '';
+  renderMachineList(); renderSettings(); showToast('اتضافت');
+});
+
+/* ---------- تنزيل ملفات ---------- */
+function download(filename, blob){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+/* ---------- النسخة الاحتياطية ---------- */
+$('btnBackup').addEventListener('click', function(){
+  var txt = Store.exportJSON();
+  download('maintenance-backup-' + todayISO() + '.json',
+    new Blob([txt], { type:'application/json;charset=utf-8' }));
+  showToast('نزّل ملف النسخة — احفظه على درايف');
+});
+$('btnRestore').addEventListener('click', function(){ $('restoreFile').click(); });
+$('restoreFile').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var res = Store.importJSON(String(reader.result));
+      $('restoreFile').value = '';
+      renderSettings(); renderHome(); renderList();
+      showToast('اتسترجع: ' + res.breakdowns + ' عطل، ' + res.machines + ' ماكينة');
+      alert('تم الاسترجاع.\nالأعطال: ' + res.breakdowns + '\nالماكينات: ' + res.machines + '\nالأقسام: ' + res.departments);
+    } catch (err){
+      alert('الملف مش مقروء كنسخة احتياطية.\n' + err.message);
+    }
+  };
+  reader.readAsText(f);
+});
+</script>
+<script>
+"use strict";
+/* ============================================================
+   استيراد الماكينات من شيت Master Data (.xlsx أو .csv)
+   بدون أي مكتبة خارجية: بنفك الـxlsx بنفسنا في المتصفح.
+   ============================================================ */
+var IMP = { rows:null, headers:null, headerIdx:-1, map:null, fileName:'', pending:[] };
+
+function norm(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[ىئ]/g, 'ي')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim().toLowerCase();
+}
+var HEAD_CODE = ['كود المعدة','كود الماكينة','كود الماكينه','كود المعدات','كود الاصل','كود الأصل','الكود','كود','رقم الماكينة','رقم المعدة','كود الجهاز','machine code','code','asset code','equipment code'];
+var HEAD_NAME = ['اسم المعدة','اسم الماكينة','اسم الماكينه','اسم المعدات','اسم الجهاز','الاسم','اسم','وصف المعدة','الوصف','machine name','name','equipment name','description'];
+var HEAD_DEPT = ['القسم','القسم الاداري','القسم الادارى','الادارة','الإدارة','الاداره','قسم','المنطقة','department','dept','section','area'];
+
+function colIndex(letters){
+  var n = 0;
+  for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n - 1;
+}
+function colName(i){
+  var s = '';
+  i = Number(i) + 1;
+  while (i > 0){ var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function fillRow(arr, len){
+  var out = new Array(len);
+  for (var i = 0; i < len; i++) out[i] = arr[i] == null ? '' : String(arr[i]);
+  return out;
+}
+
+/* ---------- قراءة CSV ---------- */
+function parseCsv(text){
+  text = String(text).replace(/^\ufeff/, '');
+  var firstLine = text.split(/\r?\n/).filter(function(l){ return l.trim(); })[0] || '';
+  var counts = [[',', (firstLine.match(/,/g) || []).length],
+                [';', (firstLine.match(/;/g) || []).length],
+                ['\t', (firstLine.match(/\t/g) || []).length]];
+  counts.sort(function(a, b){ return b[1] - a[1]; });
+  var delim = counts[0][1] > 0 ? counts[0][0] : ',';
+
+  var rows = [], row = [], cell = '', inQ = false;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if (inQ){
+      if (ch === '"'){
+        if (text[i + 1] === '"'){ cell += '"'; i++; }
+        else inQ = false;
+      } else cell += ch;
+    } else if (ch === '"'){ inQ = true; }
+    else if (ch === delim){ row.push(cell); cell = ''; }
+    else if (ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (ch === '\r'){ /* skip */ }
+    else cell += ch;
+  }
+  if (cell.length || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* ---------- فك ضغط ZIP (xlsx) ---------- */
+function zipFindEOCD(dv, len){
+  var min = Math.max(0, len - 66000);
+  for (var i = len - 22; i >= min; i--){
+    if (dv.getUint32(i, true) === 0x06054b50) return i;
+  }
+  return -1;
+}
+async function inflateRawBytes(bytes){
+  if (typeof DecompressionStream === 'undefined'){
+    throw new Error('NODEFLATE');
+  }
+  var ds;
+  try { ds = new DecompressionStream('deflate-raw'); }
+  catch (e){ throw new Error('NODEFLATE'); }
+  var stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzipAll(buffer){
+  var bytes = new Uint8Array(buffer);
+  var dv = new DataView(buffer);
+  var eocd = zipFindEOCD(dv, bytes.length);
+  if (eocd < 0) throw new Error('BADZIP');
+  var count = dv.getUint16(eocd + 10, true);
+  var cdOff = dv.getUint32(eocd + 16, true);
+  var out = {};
+  var p = cdOff;
+  for (var n = 0; n < count; n++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true);
+    var compSize = dv.getUint32(p + 20, true);
+    var nameLen = dv.getUint16(p + 28, true);
+    var extraLen = dv.getUint16(p + 30, true);
+    var commentLen = dv.getUint16(p + 32, true);
+    var localOff = dv.getUint32(p + 42, true);
+    var name = new TextDecoder('utf-8').decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+
+    var lnLen = dv.getUint16(localOff + 26, true);
+    var leLen = dv.getUint16(localOff + 28, true);
+    var dataStart = localOff + 30 + lnLen + leLen;
+    var raw = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 0) out[name] = raw;
+    else if (method === 8) out[name] = await inflateRawBytes(raw);
+  }
+  return out;
+}
+
+/* ---------- قراءة XML الشيت ---------- */
+function parseSharedStrings(xml){
+  if (!xml) return [];
+  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var sis = doc.getElementsByTagNameNS('*', 'si');
+  var out = [];
+  for (var i = 0; i < sis.length; i++){
+    var ts = sis[i].getElementsByTagNameNS('*', 't');
+    var s = '';
+    for (var j = 0; j < ts.length; j++) s += ts[j].textContent;
+    out.push(s);
+  }
+  return out;
+}
+function cellText(c, shared){
+  var t = c.getAttribute('t');
+  if (t === 's'){
+    var v = c.getElementsByTagNameNS('*', 'v')[0];
+    return v ? (shared[parseInt(v.textContent, 10)] || '') : '';
+  }
+  if (t === 'inlineStr'){
+    var is = c.getElementsByTagNameNS('*', 'is')[0];
+    return is ? is.textContent : '';
+  }
+  var vv = c.getElementsByTagNameNS('*', 'v')[0];
+  return vv ? vv.textContent : '';
+}
+function parseSheetXml(xml, shared){
+  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var rows = doc.getElementsByTagNameNS('*', 'row');
+  var out = [];
+  for (var i = 0; i < rows.length; i++){
+    var cells = rows[i].getElementsByTagNameNS('*', 'c');
+    var arr = [];
+    for (var j = 0; j < cells.length; j++){
+      var c = cells[j];
+      var ref = c.getAttribute('r') || '';
+      var letters = ref.replace(/[0-9]/g, '');
+      var idx = letters ? colIndex(letters) : arr.length;
+      var val = cellText(c, shared);
+      arr[idx] = String(val == null ? '' : val).trim();
+    }
+    out.push(arr);
+  }
+  return out;
+}
+async function parseXlsx(buffer){
+  var files = await unzipAll(buffer);
+  var dec = new TextDecoder('utf-8');
+  var sheetName = Object.keys(files).filter(function(n){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
+    .sort(function(a, b){ return a.localeCompare(b, 'en', { numeric:true }); })[0];
+  if (!sheetName) throw new Error('NOSHEET');
+  var shared = files['xl/sharedStrings.xml'] ? parseSharedStrings(dec.decode(files['xl/sharedStrings.xml'])) : [];
+  return parseSheetXml(dec.decode(files[sheetName]), shared);
+}
+
+/* ---------- كشف الهيدر ---------- */
+function detectHeader(rows){
+  var best = { score:-1, idx:-1, map:null };
+  var limit = Math.min(rows.length, 20);
+  for (var i = 0; i < limit; i++){
+    var r = rows[i] || [];
+    var map = { code:-1, name:-1, dept:-1 }, score = 0;
+    for (var j = 0; j < r.length; j++){
+      var n = norm(r[j]);
+      if (!n) continue;
+      if (map.code < 0 && HEAD_CODE.indexOf(n) >= 0){ map.code = j; score += 3; continue; }
+      if (map.name < 0 && HEAD_NAME.indexOf(n) >= 0){ map.name = j; score += 2; continue; }
+      if (map.dept < 0 && HEAD_DEPT.indexOf(n) >= 0){ map.dept = j; score += 2; continue; }
+      if (map.code < 0 && /كود|code/.test(n)){ map.code = j; score += 2; continue; }
+      if (map.name < 0 && /اسم|name/.test(n)){ map.name = j; score += 1; continue; }
+      if (map.dept < 0 && /قسم|ادار|depart|section/.test(n)){ map.dept = j; score += 1; continue; }
+    }
+    if (score > best.score) best = { score:score, idx:i, map:map };
+  }
+  return best;
+}
+
+/* ---------- مطابقة الأقسام ---------- */
+var DEPT_ALIASES = {
+  'الحياكه': ['الحياكه','حياكه','قسم الحياكه','sewing'],
+  'السباكه': ['السباكه','سباكه','plumbing'],
+  'الكرد': ['الكرد','كرد','مصنع الكرد','carding'],
+  'المقصات': ['المقصات','مقصات','القص','cutters'],
+  'النسيج الدائري': ['النسيج الدائري','نسيج دائري','دائري','التريكو','circular'],
+  'المطبعه': ['المطبعه','مطبعه','الطباعه','printing'],
+  'التجهيز': ['التجهيز','تجهيز','finishing'],
+  'الراشل': ['الراشل','راشل','راشيل','raschel']
+};
+function normDept(s){ return norm(s).replace(/^قسم /, ''); }
+/* مطابقة بالاسم بالظبط أو بالمرادفات فقط — مفيش مطابقة بالاحتواء
+   عشان «النسيج» مايتحولش غلط لـ«النسيج الدائري»، وأي اسم مش معروف يظهر للمستخدم. */
+function matchDept(rawName){
+  var n = normDept(rawName);
+  if (!n) return null;
+  var depts = Store.data().departments;
+  var i;
+  for (i = 0; i < depts.length; i++){
+    if (normDept(depts[i].name) === n) return depts[i].id;
+  }
+  for (var key in DEPT_ALIASES){
+    if (!Object.prototype.hasOwnProperty.call(DEPT_ALIASES, key)) continue;
+    var names = DEPT_ALIASES[key].map(normDept);
+    if (names.indexOf(n) >= 0){
+      for (i = 0; i < depts.length; i++){ if (normDept(depts[i].name) === normDept(key)) return depts[i].id; }
+    }
+  }
+  return null;
+}
+
+/* ---------- واجهة الاستيراد ---------- */
+$('btnImportMachines').addEventListener('click', function(){ $('importFile').click(); });
+
+$('importFile').addEventListener('change', async function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var fname = file.name || '';
+  try {
+    var rows;
+    var head = await file.slice(0, 4).arrayBuffer();
+    var sig = new Uint8Array(head);
+    var isZip = sig[0] === 0x50 && sig[1] === 0x4B;
+    if (isZip || /\.xlsx$/i.test(fname)) rows = await parseXlsx(await file.arrayBuffer());
+    else rows = parseCsv(await file.text());
+
+    rows = rows.filter(function(r){ return r && r.some(function(c){ return String(c || '').trim() !== ''; }); });
+    if (!rows.length) throw new Error('EMPTY');
+
+    var width = rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+    rows = rows.map(function(r){ return fillRow(r, width); });
+
+    var det = detectHeader(rows);
+    if (det.idx < 0 || det.map.code < 0) throw new Error('NOHEADER');
+
+    IMP.rows = rows;
+    IMP.headerIdx = det.idx;
+    IMP.headers = rows[det.idx];
+    IMP.map = det.map;
+    IMP.fileName = fname;
+    IMP.pending = [];
+    renderImportSheet();
+  } catch (e){
+    var msg = 'مش قادر أقرا الملف ده.';
+    if (e.message === 'NODEFLATE') msg = 'المتصفح ده مش قادر يفتح ملفات Excel مباشرة. افتح الشيت في Excel واعمله Save As بصيغة CSV، وارفع الـCSV.';
+    else if (e.message === 'BADZIP' || e.message === 'NOSHEET') msg = 'الملف ده مش ملف Excel صالح. لو الشيت قديم، اعمله Save As بصيغة CSV.';
+    else if (e.message === 'EMPTY') msg = 'الملف فاضي — مفيش صفوف فيها بيانات.';
+    else if (e.message === 'NOHEADER') msg = 'مش لاقي صف عناوين فيه عمود كود. اتأكد إن الشيت فيه عمود «كود المعدة» أو «كود الماكينة».';
+    openSheet('<h3>استيراد ماكينات</h3><div class="note">' + esc(msg) + '</div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impClose">إغلاق</button>');
+    $('impClose').onclick = closeSheet;
+  } finally {
+    this.value = '';
+  }
+});
+
+function impDataRows(){
+  return IMP.rows.slice(IMP.headerIdx + 1).filter(function(r){
+    return r.some(function(c){ return String(c || '').trim() !== ''; });
+  });
+}
+function renderImportSheet(){
+  var rows = impDataRows();
+  var opts = IMP.headers.map(function(txt, j){
+    var label = colName(j) + (String(txt || '').trim() ? ' — ' + esc(String(txt).trim()) : '');
+    return function(sel){ return '<option value="' + j + '"' + (sel === j ? ' selected' : '') + '>' + label + '</option>'; };
+  });
+  function sel(key, label){
+    var cur = IMP.map[key];
+    var html = '<label style="margin-top:10px">' + label + '</label><select data-map="' + key + '">' +
+      '<option value="-1">— مش موجود —</option>';
+    opts.forEach(function(f){ html += f(cur); });
+    return html + '</select>';
+  }
+  var preview = rows.slice(0, 5).map(function(r){
+    var c = IMP.map.code >= 0 ? (r[IMP.map.code] || '') : '';
+    var n = IMP.map.name >= 0 ? (r[IMP.map.name] || '') : '';
+    var dp = IMP.map.dept >= 0 ? (r[IMP.map.dept] || '') : '';
+    return '<tr><td>' + esc(c) + '</td><td>' + esc(n) + '</td><td>' + esc(dp) + '</td></tr>';
+  }).join('');
+
+  openSheet(
+    '<h3>استيراد ماكينات</h3>' +
+    '<div class="kv"><span>الملف</span><span>' + esc(IMP.fileName) + '</span></div>' +
+    '<div class="kv"><span>صفوف البيانات</span><span>' + rows.length + ' صف</span></div>' +
+    '<p class="hint">العناوين اتقرأت من صف رقم ' + (IMP.headerIdx + 1) + '. لو الأعمدة مش مظبوطة، غيّرها من هنا.</p>' +
+    sel('code', 'عمود كود الماكينة') + sel('name', 'عمود اسم الماكينة') + sel('dept', 'عمود القسم') +
+    '<p class="hint" style="margin-top:14px">معاينة أول 5 صفوف:</p>' +
+    '<table><thead><tr><th>الكود</th><th>الاسم</th><th>القسم</th></tr></thead><tbody>' + preview + '</tbody></table>' +
+    '<div class="row actions" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="impCancel">إلغاء</button>' +
+      '<button class="btn btn-primary" id="impGo">استيراد ' + rows.length + ' صف</button>' +
+    '</div>'
+  );
+  $('impCancel').onclick = closeSheet;
+  $('impGo').onclick = doImport;
+}
+
+function doImport(){
+  var map = { code:-1, name:-1, dept:-1 };
+  $('sheet').querySelectorAll('select[data-map]').forEach(function(s){ map[s.dataset.map] = parseInt(s.value, 10); });
+  if (map.code < 0){ showToast('اختار عمود الكود الأول'); return; }
+
+  var rows = impDataRows();
+  var db = Store.data();
+  var existing = {};
+  db.machines.forEach(function(m){ existing[norm(m.code)] = m; });
+  var seen = {};
+  var added = 0, updated = 0, noCode = 0, dupFile = 0;
+  var unknown = {};    /* اسم القسم → عدد الماكينات */
+  IMP.pending = [];
+
+  rows.forEach(function(r){
+    var code = String(r[map.code] == null ? '' : r[map.code]).trim();
+    var name = map.name >= 0 ? String(r[map.name] == null ? '' : r[map.name]).trim() : '';
+    var deptRaw = map.dept >= 0 ? String(r[map.dept] == null ? '' : r[map.dept]).trim() : '';
+    if (!code){ noCode++; return; }
+    var key = norm(code);
+    if (seen[key]){ dupFile++; return; }
+    seen[key] = true;
+
+    var deptId = '';
+    if (deptRaw){
+      deptId = matchDept(deptRaw) || '';
+      if (!deptId){
+        unknown[deptRaw] = (unknown[deptRaw] || 0) + 1;
+      }
+    } else {
+      unknown['(بدون قسم)'] = (unknown['(بدون قسم)'] || 0) + 1;
+    }
+
+    var ex = existing[key];
+    if (ex){
+      var patch = {};
+      if (name) patch.name = name;
+      if (deptId) patch.deptId = deptId;
+      Object.keys(patch).forEach(function(k){ ex[k] = patch[k]; });
+      ex.updatedAt = nowISO();
+      updated++;
+      if (!deptId && deptRaw) IMP.pending.push({ machineId:ex.id, dept:deptRaw });
+    } else {
+      var rec = { id:uuid(), code:code, name:name || code, deptId:deptId, updatedAt:nowISO() };
+      db.machines.push(rec);
+      existing[key] = rec;
+      added++;
+      if (!deptId && deptRaw) IMP.pending.push({ machineId:rec.id, dept:deptRaw });
+    }
+  });
+  db.updatedAt = nowISO();
+  Store.save();
+  renderImportResult({ added:added, updated:updated, noCode:noCode, dupFile:dupFile, unknown:unknown, total:rows.length });
+}
+
+function renderImportResult(res){
+  var skipped = res.noCode + res.dupFile;
+  var unknownKeys = Object.keys(res.unknown);
+  var unknownHtml = '';
+  if (unknownKeys.length){
+    unknownHtml = '<p class="hint" style="margin-top:14px">أقسام مش موجودة في التطبيق، ماكيناتها اتضافت من غير قسم:</p>' +
+      '<div>' + unknownKeys.map(function(k){
+        return '<div class="list-line"><div><div class="nm">' + esc(k) + '</div>' +
+          '<div class="sub2">' + res.unknown[k] + ' ماكينة</div></div></div>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-primary btn-block" id="impAddDepts" style="margin-top:10px">ضيف الأقسام دي واربط الماكينات</button>';
+  }
+  openSheet(
+    '<h3>نتيجة الاستيراد</h3>' +
+    '<div class="kv"><span>اتضاف جديد</span><span>' + res.added + '</span></div>' +
+    '<div class="kv"><span>اتحدّث (كود موجود)</span><span>' + res.updated + '</span></div>' +
+    '<div class="kv"><span>اتخطى</span><span>' + skipped + '</span></div>' +
+    (res.noCode ? '<div class="kv"><span>— من غير كود</span><span>' + res.noCode + '</span></div>' : '') +
+    (res.dupFile ? '<div class="kv"><span>— مكرر في الملف</span><span>' + res.dupFile + '</span></div>' : '') +
+    '<div class="kv"><span>إجمالي صفوف الملف</span><span>' + res.total + '</span></div>' +
+    unknownHtml +
+    '<button class="btn btn-ghost btn-block" style="margin-top:14px" id="impDone">تم</button>'
+  );
+  $('impDone').onclick = function(){ closeSheet(); renderSettings(); };
+  var addBtn = $('impAddDepts');
+  if (addBtn){
+    addBtn.onclick = function(){
+      var made = [];
+      unknownKeys.forEach(function(raw){
+        if (raw === '(بدون قسم)') return;
+        var dep = Store.addDept(raw);
+        made.push(dep.name);
+        IMP.pending.forEach(function(p){
+          if (p.dept === raw) Store.updateMachine(p.machineId, { deptId:dep.id });
+        });
+      });
+      renderSettings();
+      showToast(made.length ? 'اتضاف: ' + made.join('، ') : 'مفيش أقسام تتضاف');
+      closeSheet();
+    };
+  }
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   كتابة ملف Excel حقيقي (.xlsx) من غير أي مكتبة خارجية.
+   XLSX = ملف ZIP فيه XML. بنكتبه store بدون ضغط.
+   ============================================================ */
+function crc32(buf){
+  var table = crc32._t;
+  if (!table){
+    table = crc32._t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++){
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ table[(crc ^ buf[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  var enc = new TextEncoder();
+  var chunks = [], central = [], offset = 0;
+  files.forEach(function(f){
+    var nameBytes = enc.encode(f.name);
+    var data = (typeof f.data === 'string') ? enc.encode(f.data) : f.data;
+    var crc = crc32(data);
+
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x21, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    chunks.push(lh, data);
+
+    var ch = new Uint8Array(46 + nameBytes.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x21, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+
+    offset += lh.length + data.length;
+  });
+  var cdSize = central.reduce(function(s, c){ return s + c.length; }, 0);
+  var eocd = new Uint8Array(22);
+  var ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob(chunks.concat(central, [eocd]),
+    { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xmlEsc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+var STYLES_XML =
+'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+'<fonts count="3">' +
+ '<font><sz val="11"/><name val="Calibri"/></font>' +
+ '<font><b/><sz val="11"/><name val="Calibri"/></font>' +
+ '<font><b/><sz val="14"/><name val="Calibri"/></font>' +
+'</fonts>' +
+'<fills count="3">' +
+ '<fill><patternFill patternType="none"/></fill>' +
+ '<fill><patternFill patternType="gray125"/></fill>' +
+ '<fill><patternFill patternType="solid"><fgColor rgb="FFE7EFEC"/><bgColor indexed="64"/></patternFill></fill>' +
+'</fills>' +
+'<borders count="2">' +
+ '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+ '<border><left style="thin"><color rgb="FF7F9C93"/></left><right style="thin"><color rgb="FF7F9C93"/></right>' +
+ '<top style="thin"><color rgb="FF7F9C93"/></top><bottom style="thin"><color rgb="FF7F9C93"/></bottom><diagonal/></border>' +
+'</borders>' +
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+'<cellXfs count="7">' +
+ '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+ '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+ '<xf numFmtId="2" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+ '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>' +
+ '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+ '<xf numFmtId="2" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+ '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+'</cellXfs>' +
+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+'</styleSheet>';
+
+function buildWeeklyXlsx(w){
+  var rows = deptTotals(w);
+  var ts = rows.reduce(function(s,d){ return s + d.suddenH; }, 0);
+  var tp = rows.reduce(function(s,d){ return s + d.prevH; }, 0);
+
+  var sd = [];
+  function rowTxt(r, col, text, style){
+    return '<c r="' + col + r + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(text) + '</t></is></c>';
+  }
+  function rowNum(r, col, val, style){
+    return '<c r="' + col + r + '" s="' + style + '"><v>' + Number(val).toFixed(2) + '</v></c>';
+  }
+
+  sd.push('<row r="1" ht="26" customHeight="1">' + rowTxt(1, 'A', 'التقرير الأسبوعي — صيانة الميكانيكا / مصنع البطانية', 4) + '</row>');
+  sd.push('<row r="2" ht="20" customHeight="1">' + rowTxt(2, 'A', weekLabel(w), 6) + '</row>');
+  sd.push('<row r="3" ht="22" customHeight="1">' + rowTxt(3, 'A', 'القسم', 1) + rowTxt(3, 'B', 'فجائي', 1) +
+          rowTxt(3, 'C', 'وقائي', 1) + rowTxt(3, 'D', 'الإجمالي', 1) + '</row>');
+
+  var r = 4;
+  rows.forEach(function(d){
+    var tot = d.suddenH + d.prevH;
+    sd.push('<row r="' + r + '" ht="19" customHeight="1">' + rowTxt(r, 'A', d.name, 3) +
+      rowNum(r, 'B', d.suddenH, 2) + rowNum(r, 'C', d.prevH, 2) + rowNum(r, 'D', tot, 2) + '</row>');
+    r++;
+  });
+  sd.push('<row r="' + r + '" ht="22" customHeight="1">' + rowTxt(r, 'A', 'الإجمالي', 3) +
+    rowNum(r, 'B', ts, 5) + rowNum(r, 'C', tp, 5) + rowNum(r, 'D', ts + tp, 5) + '</row>');
+  var lastRow = r;
+
+  var sheet =
+'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+'<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">' +
+'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+'<sheetFormatPr defaultRowHeight="19"/>' +
+'<cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="4" width="13" customWidth="1"/></cols>' +
+'<sheetData>' + sd.join('') + '</sheetData>' +
+'<mergeCells count="2"><mergeCell ref="A1:D1"/><mergeCell ref="A2:D2"/></mergeCells>' +
+'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+'<pageSetup paperSize="9" orientation="portrait"/>' +
+'</worksheet>';
+
+  var files = [
+    { name:'[Content_Types].xml', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>' },
+    { name:'_rels/.rels', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>' },
+    { name:'xl/workbook.xml', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="التقرير الأسبوعي" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name:'xl/_rels/workbook.xml.rels', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>' },
+    { name:'xl/styles.xml', data: STYLES_XML },
+    { name:'xl/worksheets/sheet1.xml', data: sheet }
+  ];
+  return zipStore(files);
+}
+
+/* ---------- تصدير ---------- */
+$('btnExportXlsx').addEventListener('click', function(){
+  var w = weekOf(state.repWeek);
+  try {
+    download('التقرير-الأسبوعي-' + w.start + '.xlsx', buildWeeklyXlsx(w));
+    showToast('نزّل ملف Excel — افتحه من التنزيلات');
+  } catch (e){
+    alert('التصدير فشل: ' + e.message);
+  }
+});
+$('btnExportCsv').addEventListener('click', function(){
+  var w = weekOf(state.repWeek);
+  var rows = deptTotals(w);
+  var lines = [];
+  lines.push(['القسم', 'فجائي', 'وقائي', 'الإجمالي'].join(','));
+  rows.forEach(function(d){
+    lines.push([csvCell(d.name), fmtH(d.suddenH), fmtH(d.prevH), fmtH(d.suddenH + d.prevH)].join(','));
+  });
+  var ts = rows.reduce(function(s,d){ return s + d.suddenH; }, 0);
+  var tp = rows.reduce(function(s,d){ return s + d.prevH; }, 0);
+  lines.push(['الإجمالي', fmtH(ts), fmtH(tp), fmtH(ts + tp)].join(','));
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  download('التقرير-الأسبوعي-' + w.start + '.csv', blob);
+});
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+/* ---------- تشغيل ---------- */
+function boot(){
+  fillDeptSelects();
+  $('fDate').value = todayISO();
+  fillMachineSelect();
+  renderHome();
+  renderList();
+  renderReport();
+  renderSettings();
+  $('appVer').textContent = 'الإصدار 1.0 · شغال من غير نت · الداتا محفوظة على الموبايل.';
+  if ('serviceWorker' in navigator &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+    navigator.serviceWorker.register('sw.js').then(function(){
+      if (navigator.serviceWorker.controller) return;
+    }).catch(function(e){ console.warn('service worker', e); });
+  }
+}
+boot();
+
+/* للاختبار الآلي */
+window.__app = {
+  Store: Store, state: state, go: go, roundHours: roundHours, weekOf: weekOf,
+  weekTotals: weekTotals, deptTotals: deptTotals, buildWeeklyXlsx: buildWeeklyXlsx, fmtH: fmtH
+};
+</script>
+</body>
+</html>
