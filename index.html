@@ -82,6 +82,13 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
 .chip{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12.5px; font-weight:700}
 .chip.s{background:var(--sudden-bg); color:var(--sudden)}
 .chip.p{background:var(--prev-bg); color:var(--prev)}
+.chip.w{background:var(--warn-bg); color:var(--warn)}
+#tSudden[aria-pressed=true],#tRepair[aria-pressed=true]{border-color:var(--sudden); background:var(--sudden-bg); color:var(--sudden)}
+#tProject[aria-pressed=true]{border-color:#0f6b3f; background:#e6f4ec; color:#0f6b3f}
+#tPrev[aria-pressed=true]{border-color:var(--prev); background:var(--prev-bg); color:var(--prev)}
+#sClosed[aria-pressed=true]{border-color:var(--green); background:#e8f2ee; color:var(--green)}
+#sOpen[aria-pressed=true]{border-color:var(--warn); background:var(--warn-bg); color:var(--warn)}
+.type-toggle button{font-size:15px}
 .item{
   background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px;
   margin-bottom:9px; cursor:pointer;
@@ -98,11 +105,12 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
   box-shadow:0 -2px 10px rgba(0,0,0,.06);
 }
 .tabbar button{
-  flex:1; border:0; background:transparent; padding:8px 2px 7px; min-height:64px;
+  flex:1; border:0; background:transparent; padding:8px 1px 7px; min-height:64px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer;
+  color:var(--muted); font-size:10px; font-weight:700; cursor:pointer;
 }
-.tabbar button .ic{font-size:19px; line-height:1}
+.tabbar button .ic{font-size:17px; line-height:1}
+#pLowToggle[aria-pressed=true]{background:var(--sudden-bg); border-color:#e3b4b0; color:var(--sudden)}
 .tabbar button[aria-selected=true]{color:var(--green); background:#f2f8f6}
 .weeknav{display:flex; align-items:center; gap:8px; margin-bottom:10px}
 .weeknav .lab{flex:1; text-align:center; font-weight:800; font-size:15px}
@@ -145,7 +153,10 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
   <div class="card" style="padding:10px">
     <div class="hint" id="hWeek" style="margin:0 4px 8px;text-align:center"></div>
   </div>
-  <button class="btn btn-primary btn-block" id="btnQuickAdd" style="margin-bottom:12px;min-height:56px;font-size:17px">+ تسجيل عطل</button>
+  <button class="btn btn-primary btn-block" id="btnQuickAdd" style="margin-bottom:10px;min-height:56px;font-size:17px">+ أمر شغل</button>
+  <button class="btn btn-ghost btn-block" id="hOpenBox" style="margin-bottom:12px">
+    أوامر لسه مفتوحة <span class="chip s" id="hOpen">0</span>
+  </button>
   <div class="card">
     <h2>التوب 5 ماكينات في التوقف</h2>
     <div id="topMachines"></div>
@@ -166,10 +177,25 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
     <input type="search" id="fSearch" placeholder="مثال: 1301001 أو رام">
     <select id="fMachine" style="margin-top:8px"></select>
 
-    <label>نوع الصيانة</label>
+    <label>نوع الأمر</label>
     <div class="type-toggle" role="group">
-      <button type="button" class="sudden" id="btnSudden" aria-pressed="true">فجائي</button>
-      <button type="button" class="prev" id="btnPrev" aria-pressed="false">وقائي</button>
+      <button type="button" class="sudden" id="tSudden" aria-pressed="true">فجائي</button>
+      <button type="button" class="prev" id="tPrev" aria-pressed="false">وقائي</button>
+      <button type="button" class="sudden" id="tRepair" aria-pressed="false">إصلاح</button>
+      <button type="button" id="tProject" aria-pressed="false">مشاريع جديدة</button>
+    </div>
+
+    <label for="fPriority">الأولوية</label>
+    <select id="fPriority">
+      <option value="high">عالية</option>
+      <option value="medium" selected>متوسطة</option>
+      <option value="low">منخفضة</option>
+    </select>
+
+    <label>حالة الأمر</label>
+    <div class="type-toggle" role="group">
+      <button type="button" id="sClosed" aria-pressed="true">مقفول — خلص</button>
+      <button type="button" id="sOpen" aria-pressed="false">مفتوح</button>
     </div>
 
     <label>مدة التوقف</label>
@@ -189,10 +215,12 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
     <label for="fAction">الإجراء المتخذ</label>
     <textarea id="fAction" placeholder="عملت إيه"></textarea>
 
-    <label for="fTech">الفني</label>
-    <input type="text" id="fTech" placeholder="اسم الفني">
+    <label>الفني المسؤول</label>
+    <button type="button" class="btn btn-block" id="fTechBtn">اختار الفني</button>
+    <input type="hidden" id="fTech">
+    <input type="hidden" id="fOwnerId">
 
-    <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;min-height:56px;font-size:17px">حفظ العطل</button>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;min-height:56px;font-size:17px">حفظ أمر الشغل</button>
     <p class="hint" style="text-align:center">بيتحفظ على الموبايل، وبيشتغل من غير نت.</p>
   </form>
 </section>
@@ -200,8 +228,15 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
 <!-- ============ الأعطال ============ -->
 <section id="scr-list" class="screen">
   <div class="card">
-    <label for="lWeek" style="margin-top:0">الأسبوع</label>
-    <select id="lWeek" style="margin-bottom:4px"></select>
+    <label for="lStatus" style="margin-top:0">الحالة</label>
+    <select id="lStatus" style="margin-bottom:4px">
+      <option value="">الكل</option>
+      <option value="open">مفتوح</option>
+      <option value="progress">جاري</option>
+      <option value="closed">مقفول</option>
+    </select>
+    <label for="lMonth">الشهر</label>
+    <select id="lMonth" style="margin-bottom:4px"></select>
     <label for="lDept">القسم</label>
     <select id="lDept" style="margin-bottom:4px"></select>
     <label for="lMachine">الماكينة</label>
@@ -235,10 +270,79 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
   <button class="btn btn-ghost btn-block" id="btnExportCsv" style="margin-bottom:12px">تصدير CSV</button>
 </section>
 
+<!-- ============ قطع الغيار ============ -->
+<section id="scr-parts" class="screen">
+  <div class="card" style="padding:12px">
+    <input type="search" id="pSearch" placeholder="كود أو اسم القطعة">
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn-ghost" id="pLowToggle" aria-pressed="false" style="font-size:14px">
+        اللي تحت الحد الأدنى <span class="chip s" id="pLowCount">0</span>
+      </button>
+      <button class="btn btn-primary" id="btnAddPart" style="flex:0 0 auto">+ قطعة</button>
+    </div>
+  </div>
+  <div id="partsCount" class="hint" style="margin:0 4px 8px"></div>
+  <div id="partsBody"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn btn-ghost" id="btnImportParts">استيراد قطع من ملف</button>
+    <button class="btn btn-ghost" id="btnExportParts">تصدير Excel</button>
+  </div>
+  <input type="file" id="importFileParts" class="sr" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+</section>
+
+<!-- ============ الصيانة الوقائية ============ -->
+<section id="scr-pm" class="screen">
+  <div class="card" style="padding:12px">
+    <div class="weeknav">
+      <button class="btn btn-sm" id="pmPrev" aria-label="الشهر السابق">›</button>
+      <div class="lab" id="pmLabel"></div>
+      <button class="btn btn-sm" id="pmNext" aria-label="الشهر التالي">‹</button>
+    </div>
+    <div class="stats" style="margin:0">
+      <div class="stat"><div class="num" id="pmDueCount">0</div><div class="lbl">مستحق الشهر</div></div>
+      <div class="stat p"><div class="num" id="pmDoneCount">0</div><div class="lbl">اتعمل</div></div>
+      <div class="stat s"><div class="num" id="pmLateCount">0</div><div class="lbl">متأخر</div></div>
+    </div>
+    <select id="pmDept" style="margin-top:10px"></select>
+  </div>
+  <div class="card">
+    <h2>مستحق في <span id="pmMonthName"></span></h2>
+    <div id="pmDueList"></div>
+  </div>
+  <div class="card">
+    <h2>اتعمل الشهر ده</h2>
+    <div id="pmDoneList"></div>
+  </div>
+  <div class="card">
+    <h2>متأخر من الشهور اللي فاتت</h2>
+    <div id="pmLateList"></div>
+  </div>
+  <div class="row" style="margin-top:4px">
+    <button class="btn btn-ghost" id="btnImportPlan">استيراد خطة من ملف</button>
+  </div>
+  <input type="file" id="importFilePlan" class="sr" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+</section>
+
+<!-- ============ المؤشرات ============ -->
+<section id="scr-kpi" class="screen">
+  <div class="card" style="padding:12px">
+    <label for="kpiPeriod" style="margin-top:0">الفترة</label>
+    <select id="kpiPeriod">
+      <option value="month">الشهر ده</option>
+      <option value="3m">آخر 3 شهور</option>
+      <option value="year">السنة دي</option>
+    </select>
+    <div class="hint" id="kpiRange" style="text-align:center; margin-top:8px"></div>
+  </div>
+  <div id="kpiBody"></div>
+</section>
+
 <!-- ============ الإعدادات ============ -->
 <section id="scr-settings" class="screen">
   <div class="card">
     <h2>الأقسام</h2>
+    <button class="btn btn-ghost btn-block" id="btnImportDepts" style="margin-bottom:10px">استيراد أقسام من ملف</button>
+    <input type="file" id="importFileDepts" class="sr" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
     <div id="deptList"></div>
     <div class="row" style="margin-top:12px">
       <input type="text" id="newDept" placeholder="اسم قسم جديد">
@@ -268,6 +372,32 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
   </div>
 
   <div class="card">
+    <h2>الفنيين</h2>
+    <button class="btn btn-ghost btn-block" id="btnImportTechs" style="margin-bottom:10px">استيراد فنيين من ملف</button>
+    <input type="file" id="importFileTechs" class="sr" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+    <input type="search" id="techSearch" placeholder="اسم أو كود الفني" style="margin-bottom:10px">
+    <div id="techList" style="max-height:300px;overflow:auto"></div>
+    <div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px">
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="newTechCode" placeholder="كود الفني">
+        <input type="text" id="newTechName" placeholder="اسم الفني">
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="newTechDept"></select>
+        <input type="text" id="newTechPhone" placeholder="تليفون (اختياري)" inputmode="tel">
+      </div>
+      <button class="btn btn-ghost btn-block" id="btnAddTech">إضافة فني</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>كارتة الحياة</h2>
+    <p class="hint" style="margin-top:0">استيراد أعطال سنة كاملة من كارتة الحياة، عشان الرسومات والمؤشرات يبقى وراها تاريخ.</p>
+    <button class="btn btn-ghost btn-block" id="btnImportLife">استيراد من كارتة الحياة</button>
+    <input type="file" id="importFileLife" class="sr" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+  </div>
+
+  <div class="card">
     <h2>النسخة الاحتياطية</h2>
     <p class="hint" id="dbInfo" style="margin-top:0"></p>
     <button class="btn btn-primary btn-block" id="btnBackup" style="margin-bottom:10px">تصدير نسخة كاملة (ملف)</button>
@@ -287,10 +417,12 @@ td.num,th.num{text-align:center; font-variant-numeric:tabular-nums; white-space:
 
 <nav class="tabbar" role="tablist">
   <button role="tab" data-screen="home" aria-selected="true"><span class="ic">⌂</span>الرئيسية</button>
-  <button role="tab" data-screen="new" aria-selected="false"><span class="ic">＋</span>تسجيل عطل</button>
-  <button role="tab" data-screen="list" aria-selected="false"><span class="ic">≡</span>الأعطال</button>
+  <button role="tab" data-screen="list" aria-selected="false"><span class="ic">≡</span>الأوامر</button>
   <button role="tab" data-screen="report" aria-selected="false"><span class="ic">▦</span>التقرير</button>
-  <button role="tab" data-screen="settings" aria-selected="false"><span class="ic">⚙</span>الإعدادات</button>
+  <button role="tab" data-screen="parts" aria-selected="false"><span class="ic">▤</span>القطع</button>
+  <button role="tab" data-screen="pm" aria-selected="false"><span class="ic">☑</span>الصيانة</button>
+  <button role="tab" data-screen="kpi" aria-selected="false"><span class="ic">◕</span>المؤشرات</button>
+  <button role="tab" data-screen="settings" aria-selected="false"><span class="ic">⚙</span>إعدادات</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -376,7 +508,7 @@ var Store = (function(){
   ];
 
   function blank(){
-    return { version:1, createdAt:nowISO(), updatedAt:nowISO(), departments:[], machines:[], breakdowns:[] };
+    return { version:4, createdAt:nowISO(), updatedAt:nowISO(), departments:[], machines:[], technicians:[], orders:[], parts:[], plan:[], seq:0 };
   }
   function seed(){
     var d = blank();
@@ -385,26 +517,243 @@ var Store = (function(){
     });
     return d;
   }
+  /* الأسعار والأرصدة بتتخزن بأجزاء المية (قروش) كأرقام صحيحة، مفيش كسور عشرية عايمة */
+  function toCents(v){
+    var n = Number(v);
+    return isFinite(n) ? Math.round(n) : 0;
+  }
+  function normalizePart(p){
+    if (!p || typeof p !== 'object') return null;
+    return {
+      id: p.id || uuid(),
+      code: String(p.code == null ? '' : p.code).trim(),
+      name: String(p.name == null ? '' : p.name).trim(),
+      unit: String(p.unit == null ? '' : p.unit).trim(),
+      price: toCents(p.price),
+      min: toCents(p.min),
+      balance: toCents(p.balance),
+      updatedAt: p.updatedAt || nowISO()
+    };
+  }
+  function normalizePlanItem(p){
+    if (!p || typeof p !== 'object') return null;
+    var months = {}, done = {};
+    var src = p.months || {};
+    Object.keys(src).forEach(function(k){
+      var m = Number(k);
+      if (m >= 1 && m <= 12){ var d = Number(src[k]); months[m] = isFinite(d) ? d : ''; }
+    });
+    var sd = p.done || {};
+    Object.keys(sd).forEach(function(k){
+      var m = Number(k);
+      if (m >= 1 && m <= 12 && sd[k]) done[m] = String(sd[k]);
+    });
+    var opened = {};
+    var so = p.opened || {};
+    Object.keys(so).forEach(function(k){
+      var m = Number(k);
+      if (m >= 1 && m <= 12 && so[k]) opened[m] = { orderId: so[k].orderId || '', date: so[k].date || '' };
+    });
+    return {
+      id: p.id || uuid(),
+      year: Number(p.year) || 0,
+      deptId: p.deptId || '',
+      code: String(p.code == null ? '' : p.code).trim(),
+      name: String(p.name == null ? '' : p.name).trim(),
+      months: months, done: done, opened: opened,
+      machineId: p.machineId || '',
+      updatedAt: p.updatedAt || nowISO()
+    };
+  }
+  function techKey(s){
+    return String(s == null ? '' : s)
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function normalizeTech(t){
+    if (!t || typeof t !== 'object') return null;
+    return {
+      id: t.id || uuid(),
+      code: String(t.code == null ? '' : t.code).trim(),
+      name: String(t.name == null ? '' : t.name).trim(),
+      deptId: t.deptId || '',
+      sect: String(t.sect == null ? '' : t.sect).trim(),
+      phone: String(t.phone == null ? '' : t.phone).trim(),
+      updatedAt: t.updatedAt || nowISO()
+    };
+  }
+  function normalizeOrderPart(x){
+    if (!x || typeof x !== 'object') return null;
+    return {
+      partId: x.partId || '',
+      code: String(x.code == null ? '' : x.code).trim(),
+      name: String(x.name == null ? '' : x.name).trim(),
+      unit: String(x.unit == null ? '' : x.unit).trim(),
+      qty: Math.max(0, Math.round(Number(x.qty) || 0)),
+      price: Math.round(Number(x.price) || 0),
+      at: x.at || nowISO()
+    };
+  }
+  function normalizeOrder(o, seq){
+    if (!o || typeof o !== 'object') return null;
+    var wasOpen = (o.status === 'open' || o.status === 'progress');
+    var rec = {
+      id: o.id || uuid(),
+      no: Math.max(0, Math.floor(Number(o.no) || 0)),
+      date: o.date || o.openedAt || todayISO(),
+      deptId: o.deptId || '',
+      machineId: o.machineId || '',
+      machineCode: String(o.machineCode == null ? '' : o.machineCode).trim(),
+      type: (o.type === 'preventive' || o.type === 'other' || o.type === 'project') ? o.type : 'sudden',
+      woType: (o.woType === 'preventive' || o.woType === 'repair' || o.woType === 'other' || o.woType === 'project') ? o.woType : (o.type === 'preventive' ? 'preventive' : (o.type === 'project' ? 'project' : 'sudden')),
+      status: (o.status === 'open' || o.status === 'progress') ? o.status : 'closed',
+      priority: (o.priority === 'high' || o.priority === 'low') ? o.priority : 'medium',
+      owner: String(o.owner == null ? (o.tech || '') : o.owner),
+      ownerId: o.ownerId || '',
+      hours: Math.max(0, Math.floor(Number(o.hours) || 0)),
+      minutes: Math.min(59, Math.max(0, Math.floor(Number(o.minutes) || 0))),
+      desc: String(o.desc == null ? '' : o.desc),
+      action: String(o.action == null ? '' : o.action),
+      tech: String(o.tech == null ? '' : o.tech),
+      openedAt: o.openedAt || o.date || todayISO(),
+      closedAt: wasOpen ? '' : (o.closedAt || o.date || ''),
+      parts: (Array.isArray(o.parts) ? o.parts : []).map(normalizeOrderPart).filter(Boolean),
+      workers: (Array.isArray(o.workers) ? o.workers : []).map(function(w){
+        if (!w || typeof w !== 'object') return null;
+        return { code:String(w.code || ''), name:String(w.name || '') };
+      }).filter(Boolean),
+      note: String(o.note == null ? '' : o.note),
+      flag: String(o.flag == null ? '' : o.flag),
+      hist: !!o.hist,
+      planRef: (o.planRef && o.planRef.planId)
+        ? { planId:o.planRef.planId, month:Number(o.planRef.month) || 0, year:Number(o.planRef.year) || 0 }
+        : null,
+      createdAt: o.createdAt || nowISO(),
+      updatedAt: o.updatedAt || nowISO()
+    };
+    if (!rec.no){ rec.no = ++seq.v; }
+    return rec;
+  }
   function normalize(d){
     if (!d || typeof d !== 'object') return seed();
-    d.version = d.version || 1;
     d.departments = Array.isArray(d.departments) ? d.departments : [];
+    d.departments.forEach(function(dep, i){
+      dep.code = String(dep.code == null ? '' : dep.code).trim();
+      if (dep.order == null) dep.order = i;
+    });
     d.machines = Array.isArray(d.machines) ? d.machines : [];
-    d.breakdowns = Array.isArray(d.breakdowns) ? d.breakdowns : [];
+    d.technicians = (Array.isArray(d.technicians) ? d.technicians : []).map(normalizeTech).filter(Boolean);
+    d.parts = (Array.isArray(d.parts) ? d.parts : []).map(normalizePart).filter(Boolean);
+    d.plan = (Array.isArray(d.plan) ? d.plan : []).map(normalizePlanItem).filter(Boolean);
+    var st = (d.settings && typeof d.settings === 'object') ? d.settings : {};
+    d.settings = {
+      workDays: Math.min(7, Math.max(1, Math.round(Number(st.workDays) || 6))),
+      dayHours: Math.min(24, Math.max(1, Number(st.dayHours) || 24))
+    };
+
+    /* التاريخ المضغوط (كارتة الحياة) بيترجع أوامر شغل هنا */
+    var histRows = (d.hist && Array.isArray(d.hist.r)) ? d.hist.r : [];
+    var histDepts = (d.hist && Array.isArray(d.hist.d)) ? d.hist.d : [];
+    if (histRows.length){
+      var mByCode = {};
+      d.machines.forEach(function(m){ if (m.code) mByCode[String(m.code)] = m; });
+      var expanded = histRows.map(function(row){
+        if (!row || !row.length) return null;
+        var code = String(row[1] || '');
+        var mins = Math.max(0, Math.round(Number(row[4]) || 0));
+        var names = String(row[5] || '').split('/').filter(Boolean);
+        var mm = code ? mByCode[code] : null;
+        var di = Number(row[2]);
+        var deptId = (di >= 0 && histDepts[di]) ? histDepts[di] : (mm ? mm.deptId : '');
+        var tp = row[3] === 'p' ? 'preventive' : (row[3] === 'o' ? 'other' : (row[3] === 'j' ? 'project' : 'sudden'));
+        var ownerId = '';
+        if (names[0]){
+          var tk = techKey(names[0]);
+          for (var ti = 0; ti < d.technicians.length; ti++){
+            if (techKey(d.technicians[ti].name) === tk){ ownerId = d.technicians[ti].id; break; }
+          }
+        }
+        return {
+          hist: true,
+          date: String(row[0] || ''),
+          machineCode: code,
+          machineId: mm ? mm.id : '',
+          deptId: deptId,
+          type: tp, woType: tp, status: 'closed', priority: 'medium',
+          hours: Math.floor(mins / 60), minutes: mins % 60,
+          desc: String(row[6] || ''), action: '',
+          note: String(row[7] || ''), flag: String(row[8] || ''),
+          owner: names[0] || '', tech: names[0] || '', ownerId: ownerId,
+          workers: names.map(function(n){ return { code:'', name:n }; }),
+          openedAt: String(row[0] || ''), closedAt: String(row[0] || ''),
+          parts: [], planRef: null
+        };
+      }).filter(Boolean);
+      d.orders = expanded.concat(Array.isArray(d.orders) ? d.orders : []);
+      delete d.hist;
+    }
+    /* الأعطال القديمة بقت أوامر شغل: مقفولة، بتاريخ العطل نفسه كتاريخ إغلاق */
+    var hadOrders = Array.isArray(d.orders);
+    var src = hadOrders ? d.orders.slice() : (Array.isArray(d.breakdowns) ? d.breakdowns.slice() : []);
+    if (!hadOrders){
+      src.sort(function(a, b){
+        var x = String(a.date || '') + String(a.createdAt || '');
+        var y = String(b.date || '') + String(b.createdAt || '');
+        return x < y ? -1 : (x > y ? 1 : 0);
+      });
+    }
+    var seq = { v: Math.max(0, Math.floor(Number(d.seq) || 0)) };
+    d.orders = src.map(function(o){ return normalizeOrder(o, seq); }).filter(Boolean);
+    d.orders.forEach(function(o){ if (o.no > seq.v) seq.v = o.no; });
+    d.seq = seq.v;
+    delete d.breakdowns;
+    d.version = 4;
     return d;
   }
   function load(){
     if (db) return db;
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) { db = normalize(JSON.parse(raw)); return db; }
+      if (raw){
+        var parsed = JSON.parse(raw);
+        var oldV = (!parsed || !parsed.version) ? 1 : parsed.version;
+        db = normalize(parsed);
+        if (oldV < 4){
+          /* ترقية من نسخة أقدم: بنحفظ صورة من الداتا القديمة الأول، وبعدين بنكتب الجديدة */
+          try { localStorage.setItem(KEY + '_backup_v' + oldV, raw); } catch (e) {}
+          save();
+        }
+        return db;
+      }
     } catch (e) { console.warn('قراءة الداتا فشلت', e); }
     db = seed(); save();
     return db;
   }
+  function compactDb(d){
+    var deptIds = [], deptIdx = {}, rows = [], live = [];
+    (d.orders || []).forEach(function(o){
+      var packable = o.hist && o.status === 'closed' && !o.action && !o.planRef && !(o.parts || []).length;
+      if (!packable){ live.push(o); return; }
+      var di = -1;
+      if (o.deptId){
+        if (deptIdx[o.deptId] == null){ deptIdx[o.deptId] = deptIds.length; deptIds.push(o.deptId); }
+        di = deptIdx[o.deptId];
+      }
+      var names = (o.workers || []).map(function(w){ return w.name || w.code; }).filter(Boolean);
+      var techs = names.join('/') || o.owner || '';
+      var t = o.type === 'preventive' ? 'p' : (o.type === 'other' ? 'o' : (o.type === 'project' ? 'j' : 's'));
+      rows.push([o.date, o.machineCode || '', di, t, (o.hours || 0) * 60 + (o.minutes || 0), techs,
+                 String(o.desc || '').slice(0, 120), String(o.note || '').slice(0, 80), String(o.flag || '')]);
+    });
+    var out = {};
+    Object.keys(d).forEach(function(k){ if (k !== 'orders' && k !== 'hist') out[k] = d[k]; });
+    out.orders = live;
+    out.hist = { v:1, d:deptIds, r:rows };
+    return out;
+  }
   function save(){
     try {
-      localStorage.setItem(KEY, JSON.stringify(db));
+      localStorage.setItem(KEY, JSON.stringify(compactDb(db)));
       return true;
     } catch (e) {
       alert('مش قادر أحفظ على الموبايل. المساحة ممكن تكون مليانة.');
@@ -414,13 +763,18 @@ var Store = (function(){
   function data(){ return load(); }
 
   /* أقسام */
-  function addDept(name){
+  function addDept(name, code){
     name = String(name || '').trim();
-    if (!name) return null;
+    code = String(code == null ? '' : code).trim();
+    if (!name && !code) return null;
     var d = load();
+    if (code){
+      var byCode = d.departments.filter(function(x){ return x.code && x.code === code; })[0];
+      if (byCode){ if (name && byCode.name !== name) { byCode.name = name; save(); } return byCode; }
+    }
     var ex = d.departments.filter(function(x){ return x.name === name; })[0];
-    if (ex) return ex;
-    var rec = { id:uuid(), name:name, order:d.departments.length, updatedAt:nowISO() };
+    if (ex){ if (code && !ex.code){ ex.code = code; ex.updatedAt = nowISO(); save(); } return ex; }
+    var rec = { id:uuid(), name:name || code, code:code, order:d.departments.length, updatedAt:nowISO() };
     d.departments.push(rec); save(); return rec;
   }
   function renameDept(id, name){
@@ -455,46 +809,219 @@ var Store = (function(){
     save();
   }
 
-  /* أعطال */
-  function addBreakdown(rec){
+  /* الفنيين */
+  function addTech(rec){
     var d = load();
+    var row = normalizeTech({ id:uuid(), code:rec.code, name:rec.name, deptId:rec.deptId, sect:rec.sect, phone:rec.phone, updatedAt:nowISO() });
+    if (!row || (!row.name && !row.code)) return null;
+    if (!row.name) row.name = row.code;
+    d.technicians.push(row); save(); return row;
+  }
+  function updateTech(id, patch){
+    var d = load(), t = d.technicians.filter(function(x){ return x.id === id; })[0];
+    if (!t) return false;
+    Object.keys(patch).forEach(function(k){ if (patch[k] != null) t[k] = patch[k]; });
+    t.updatedAt = nowISO(); save(); return true;
+  }
+  function removeTech(id){
+    var d = load();
+    d.technicians = d.technicians.filter(function(x){ return x.id !== id; });
+    save();
+  }
+  function linkTechnicians(){
+    var d = load(), map = {}, n = 0;
+    d.technicians.forEach(function(t){ if (t.name) map[techKey(t.name)] = t; });
+    d.orders.forEach(function(o){
+      if (o.ownerId) return;
+      var nm = o.owner || o.tech || '';
+      if (!nm) return;
+      var t = map[techKey(nm)];
+      if (t){ o.ownerId = t.id; n++; }
+    });
+    if (n) save();
+    return n;
+  }
+  function techById(id){
+    return load().technicians.filter(function(t){ return t.id === id; })[0] || null;
+  }
+
+  /* أوامر الشغل */
+  function addOrder(rec){
+    var yr = Number(String(rec.date || todayISO()).slice(0, 4));
+    if (yr >= 2027 && !String(rec.desc || '').trim()) return null;
+    var d = load();
+    var openish = (rec.status === 'open' || rec.status === 'progress');
     var row = {
       id: uuid(),
+      no: (d.seq || 0) + 1,
       date: rec.date || todayISO(),
       deptId: rec.deptId || '',
       machineId: rec.machineId || '',
-      type: rec.type === 'preventive' ? 'preventive' : 'sudden',
+      machineCode: String(rec.machineCode || (rec.machineId ? ((load().machines.filter(function(m){ return m.id === rec.machineId; })[0] || {}).code || '') : '')).trim(),
+      type: (rec.type === 'preventive' || rec.type === 'other' || rec.type === 'project') ? rec.type : 'sudden',
+      woType: (rec.woType === 'preventive' || rec.woType === 'repair' || rec.woType === 'other' || rec.woType === 'project') ? rec.woType : (rec.type === 'preventive' ? 'preventive' : (rec.type === 'project' ? 'project' : 'sudden')),
+      status: openish ? rec.status : 'closed',
+      priority: (rec.priority === 'high' || rec.priority === 'low') ? rec.priority : 'medium',
+      owner: String(rec.owner || ''),
+      ownerId: rec.ownerId || '',
       hours: Math.max(0, Math.floor(Number(rec.hours) || 0)),
       minutes: Math.min(59, Math.max(0, Math.floor(Number(rec.minutes) || 0))),
       desc: String(rec.desc || ''),
       action: String(rec.action || ''),
       tech: String(rec.tech || ''),
+      openedAt: rec.date || todayISO(),
+      closedAt: openish ? '' : (rec.date || todayISO()),
+      parts: [],
+      workers: Array.isArray(rec.workers) ? rec.workers : [],
+      note: String(rec.note || ''),
+      flag: String(rec.flag || ''),
+      planRef: rec.planRef || null,
       createdAt: nowISO(),
       updatedAt: nowISO()
     };
-    d.breakdowns.push(row); save(); return row;
-  }
-  function removeBreakdown(id){
-    var d = load();
-    d.breakdowns = d.breakdowns.filter(function(x){ return x.id !== id; });
+    d.seq = row.no;
+    d.orders.push(row);
     save();
+    return row;
+  }
+  function updateOrder(id, patch){
+    var d = load(), o = d.orders.filter(function(x){ return x.id === id; })[0];
+    if (!o) return false;
+    Object.keys(patch).forEach(function(k){ o[k] = patch[k]; });
+    o.updatedAt = nowISO();
+    save();
+    return true;
+  }
+  function closeOrder(id, dateISO, tech, techId){
+    var d = load(), o = d.orders.filter(function(x){ return x.id === id; })[0];
+    if (!o) return false;
+    o.status = 'closed';
+    o.closedAt = dateISO || todayISO();
+    if (tech) o.owner = tech;
+    if (techId) o.ownerId = techId;
+    o.updatedAt = nowISO();
+    if (o.planRef && o.planRef.planId) markPlanDone(o.planRef.planId, o.planRef.month, o.closedAt);
+    save();
+    return true;
+  }
+  function deleteOrder(id){
+    var d = load();
+    var o = d.orders.filter(function(x){ return x.id === id; })[0];
+    if (!o) return false;
+    (o.parts || []).forEach(function(line){
+      var p = d.parts.filter(function(x){ return x.id === line.partId; })[0];
+      if (p){ p.balance += line.qty; p.updatedAt = nowISO(); }
+    });
+    d.orders = d.orders.filter(function(x){ return x.id !== id; });
+    save();
+    return true;
+  }
+  function addPartToOrder(orderId, partId, qtyCents){
+    var d = load();
+    var o = d.orders.filter(function(x){ return x.id === orderId; })[0];
+    var p = d.parts.filter(function(x){ return x.id === partId; })[0];
+    if (!o || !p) return { ok:false, reason:'notfound' };
+    var qty = Math.round(Number(qtyCents) || 0);
+    if (qty <= 0) return { ok:false, reason:'qty' };
+    var before = p.balance;
+    p.balance = before - qty;
+    p.updatedAt = nowISO();
+    if (!o.parts) o.parts = [];
+    o.parts.push({ partId:p.id, code:p.code, name:p.name, unit:p.unit, qty:qty, price:p.price, at:nowISO() });
+    o.updatedAt = nowISO();
+    save();
+    return { ok:true, before:before, after:p.balance };
+  }
+  function removeOrderPart(orderId, index){
+    var d = load();
+    var o = d.orders.filter(function(x){ return x.id === orderId; })[0];
+    if (!o || !o.parts || !o.parts[index]) return false;
+    var line = o.parts[index];
+    var p = d.parts.filter(function(x){ return x.id === line.partId; })[0];
+    if (p){ p.balance += line.qty; p.updatedAt = nowISO(); }
+    o.parts.splice(index, 1);
+    o.updatedAt = nowISO();
+    save();
+    return true;
+  }
+
+  /* قطع الغيار */
+  function addPart(rec){
+    var d = load();
+    var row = normalizePart({ id:uuid(), code:rec.code, name:rec.name, unit:rec.unit,
+      price:rec.price, min:rec.min, balance:rec.balance, updatedAt:nowISO() });
+    if (!row) return null;
+    d.parts.push(row); save(); return row;
+  }
+  function updatePart(id, patch){
+    var d = load(), p = d.parts.filter(function(x){ return x.id === id; })[0];
+    if (!p) return false;
+    var merged = normalizePart({
+      id: p.id,
+      code: (patch.code != null ? patch.code : p.code),
+      name: (patch.name != null ? patch.name : p.name),
+      unit: (patch.unit != null ? patch.unit : p.unit),
+      price: (patch.price != null ? patch.price : p.price),
+      min: (patch.min != null ? patch.min : p.min),
+      balance: (patch.balance != null ? patch.balance : p.balance),
+      updatedAt: nowISO()
+    });
+    Object.keys(merged).forEach(function(k){ p[k] = merged[k]; });
+    save(); return true;
+  }
+  function removePart(id){
+    var d = load();
+    d.parts = d.parts.filter(function(x){ return x.id !== id; });
+    save();
+  }
+
+  /* خطة الصيانة */
+  function markPlanDone(id, month, dateISO){
+    var d = load(), p = d.plan.filter(function(x){ return x.id === id; })[0];
+    if (!p) return false;
+    if (!p.done) p.done = {};
+    p.done[month] = dateISO || todayISO();
+    p.updatedAt = nowISO(); save(); return true;
+  }
+  function markPlanOpened(planId, month, orderId){
+    var d = load(), p = d.plan.filter(function(x){ return x.id === planId; })[0];
+    if (!p) return false;
+    if (!p.opened) p.opened = {};
+    p.opened[month] = { orderId: orderId || '', date: todayISO() };
+    p.updatedAt = nowISO(); save(); return true;
+  }
+  function clearPlanDone(id, month){
+    var d = load(), p = d.plan.filter(function(x){ return x.id === id; })[0];
+    if (!p || !p.done) return false;
+    delete p.done[month];
+    p.updatedAt = nowISO(); save(); return true;
   }
 
   /* نسخة احتياطية */
   function exportJSON(){
     var d = load();
-    return JSON.stringify({ app:'maintenance-blanket', version:1, exportedAt:nowISO(), db:d }, null, 1);
+    return JSON.stringify({ app:'maintenance-blanket', version:1, exportedAt:nowISO(), db:compactDb(d) }, null, 1);
   }
   function importJSON(text){
     var obj = JSON.parse(text);
     var incoming = obj && obj.db ? obj.db : obj;
-    if (!incoming || !Array.isArray(incoming.departments) || !Array.isArray(incoming.breakdowns)){
+    var hasRecords = incoming && (Array.isArray(incoming.orders) || Array.isArray(incoming.breakdowns));
+    if (!incoming || !Array.isArray(incoming.departments) || !hasRecords){
       throw new Error('الملف ده مش نسخة صالحة');
     }
     db = normalize(incoming);
     db.updatedAt = nowISO();
     save();
-    return { departments:db.departments.length, machines:db.machines.length, breakdowns:db.breakdowns.length };
+    return { departments:db.departments.length, machines:db.machines.length, orders:db.orders.length };
+  }
+  function setSettings(patch){
+    var d = load();
+    d.settings = d.settings || { workDays:6, dayHours:24 };
+    Object.keys(patch || {}).forEach(function(k){ d.settings[k] = patch[k]; });
+    d.settings.workDays = Math.min(7, Math.max(1, Math.round(Number(d.settings.workDays) || 6)));
+    d.settings.dayHours = Math.min(24, Math.max(1, Number(d.settings.dayHours) || 24));
+    save();
+    return d.settings;
   }
   function resetAll(){ db = seed(); save(); }
 
@@ -502,8 +1029,12 @@ var Store = (function(){
     data:data, save:save, load:load,
     addDept:addDept, renameDept:renameDept, removeDept:removeDept,
     addMachine:addMachine, updateMachine:updateMachine, removeMachine:removeMachine,
-    addBreakdown:addBreakdown, removeBreakdown:removeBreakdown,
-    exportJSON:exportJSON, importJSON:importJSON, resetAll:resetAll
+    addTech:addTech, updateTech:updateTech, removeTech:removeTech, techById:techById, linkTechnicians:linkTechnicians,
+    addOrder:addOrder, updateOrder:updateOrder, closeOrder:closeOrder, deleteOrder:deleteOrder,
+    addPartToOrder:addPartToOrder, removeOrderPart:removeOrderPart,
+    addPart:addPart, updatePart:updatePart, removePart:removePart,
+    markPlanDone:markPlanDone, clearPlanDone:clearPlanDone, markPlanOpened:markPlanOpened,
+    exportJSON:exportJSON, importJSON:importJSON, resetAll:resetAll, setSettings:setSettings
   };
 })();
 
@@ -512,23 +1043,32 @@ function deptName(id){
   var d = Store.data(), x = d.departments.filter(function(y){ return y.id === id; })[0];
   return x ? x.name : '—';
 }
+function deptLabel(dep){
+  if (!dep) return '—';
+  return dep.code ? dep.code + ' — ' + dep.name : dep.name;
+}
 function machineById(id){
   return Store.data().machines.filter(function(y){ return y.id === id; })[0] || null;
 }
 function machinesOfDept(deptId){
-  return Store.data().machines.filter(function(m){ return !deptId || m.deptId === deptId; });
+  return Store.data().machines.filter(function(m){ return !deptId || m.deptId === deptId || !m.deptId; });
 }
 function inWeek(rec, w){ return rec.date >= w.start && rec.date <= w.end; }
 function totalMinutes(rec){ return (Number(rec.hours)||0)*60 + (Number(rec.minutes)||0); }
 
 function weekTotals(w){
-  var rows = Store.data().breakdowns.filter(function(r){ return inWeek(r, w); });
+  var rows = Store.data().orders.filter(function(r){ return inWeek(r, w) && r.status === 'closed'; });
   var sMin = 0, pMin = 0, count = 0;
+  var otherMin = 0, otherN = 0, projMin = 0, projN = 0;
   rows.forEach(function(r){
     count++;
-    if (r.type === 'preventive') pMin += totalMinutes(r); else sMin += totalMinutes(r);
+    if (r.type === 'preventive') pMin += totalMinutes(r);
+    else if (r.type === 'other'){ otherMin += totalMinutes(r); otherN++; }
+    else if (r.type === 'project'){ projMin += totalMinutes(r); projN++; }
+    else sMin += totalMinutes(r);
   });
-  return { rows:rows, suddenMin:sMin, prevMin:pMin, count:count,
+  return { rows:rows, suddenMin:sMin, prevMin:pMin, count:count, otherMin:otherMin, otherN:otherN,
+           projMin:projMin, projN:projN,
            suddenH:roundHours(sMin), prevH:roundHours(pMin) };
 }
 
@@ -536,8 +1076,9 @@ function deptTotals(w){
   var d = Store.data();
   return d.departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); }).map(function(dep){
     var sMin = 0, pMin = 0, n = 0;
-    d.breakdowns.forEach(function(r){
-      if (r.deptId !== dep.id || !inWeek(r, w)) return;
+    d.orders.forEach(function(r){
+      if (r.deptId !== dep.id || !inWeek(r, w) || r.status !== 'closed') return;
+      if (r.type === 'other' || r.type === 'project') return;
       n++;
       if (r.type === 'preventive') pMin += totalMinutes(r); else sMin += totalMinutes(r);
     });
@@ -548,8 +1089,9 @@ function deptTotals(w){
 
 function topMachines(w, limit){
   var agg = {};
-  Store.data().breakdowns.forEach(function(r){
-    if (!inWeek(r, w)) return;
+  Store.data().orders.forEach(function(r){
+    if (!inWeek(r, w) || r.status !== 'closed') return;
+    if (!r.machineId && !r.machineCode) return;
     var key = r.machineId || ('code:' + (r.machineCode || 'بدون'));
     var m = r.machineId ? machineById(r.machineId) : null;
     var label = m ? (m.code ? m.code + ' — ' + m.name : m.name) : 'بدون كود ماكينة';
@@ -568,12 +1110,22 @@ function topMachines(w, limit){
 var state = {
   screen: 'home',
   entryType: 'sudden',
+  entryStatus: 'closed',
+  entryPriority: 'medium',
   repWeek: weekOf(todayISO()).start,
-  listWeek: weekOf(todayISO()).start
+  listStatus: '',
+  listMonth: '',
+  listWeek: weekOf(todayISO()).start,
+  listLimit: 150
 };
 
 var $ = function(id){ return document.getElementById(id); };
 
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
 function showToast(msg){
   var t = $('toast');
   t.textContent = msg;
@@ -590,16 +1142,21 @@ $('modal').addEventListener('click', function(e){ if (e.target === $('modal')) c
 
 var TITLES = {
   home:     ['صيانة البطانية', 'مصنع البطانية — قسم الميكانيكا'],
-  'new':    ['تسجيل عطل', 'البيانات بتتحفظ على الموبايل'],
-  list:     ['الأعطال', 'كل الأعطال المسجلة'],
+  'new':    ['أمر شغل جديد', 'البيانات بتتحفظ على الموبايل'],
+  list:     ['أوامر الشغل', 'مفتوح، جاري، ومقفول'],
   report:   ['التقرير الأسبوعي', 'فجائي ووقائي لكل قسم'],
+  parts:    ['قطع الغيار', 'الأسعار والحد الأدنى والرصيد'],
+  pm:       ['الصيانة الوقائية', 'خطة 2027 — المستحق والمتأخر'],
+  kpi:      ['المؤشرات', 'MTTR و MTBF والإتاحة والتكلفة'],
   settings: ['الإعدادات', 'أقسام، ماكينات، نسخة احتياطية']
 };
+var SCREENS = ['home','new','list','report','parts','pm','kpi','settings'];
 
 function go(screen){
   state.screen = screen;
-  ['home','new','list','report','settings'].forEach(function(s){
-    $('scr-' + s).classList.toggle('active', s === screen);
+  SCREENS.forEach(function(s){
+    var el = $('scr-' + s);
+    if (el) el.classList.toggle('active', s === screen);
   });
   document.querySelectorAll('.tabbar button').forEach(function(b){
     b.setAttribute('aria-selected', String(b.dataset.screen === screen));
@@ -611,6 +1168,9 @@ function go(screen){
   if (screen === 'home') renderHome();
   if (screen === 'list') renderList();
   if (screen === 'report') renderReport();
+  if (screen === 'parts') renderParts();
+  if (screen === 'pm') renderPM();
+  if (screen === 'kpi') renderKpi();
   if (screen === 'settings') renderSettings();
   if (screen === 'new') prepareEntry();
 }
@@ -627,6 +1187,11 @@ function renderHome(){
   $('hCount').textContent = String(t.count);
   $('hWeek').textContent = 'الأسبوع الحالي: ' + weekLabel(w);
 
+  var open = Store.data().orders.filter(function(o){ return o.status !== 'closed'; });
+  $('hOpen').textContent = String(open.length);
+  var openBox = $('hOpenBox');
+  openBox.onclick = function(){ state.listStatus = 'open'; go('list'); };
+
   var top = topMachines(w, 5);
   var box = $('topMachines');
   if (!top.length){
@@ -639,18 +1204,13 @@ function renderHome(){
   });
   box.innerHTML = html + '</tbody></table>';
 }
-function esc(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
-  });
-}
 $('btnQuickAdd').addEventListener('click', function(){ go('new'); });
 
-/* ---------- تسجيل عطل ---------- */
+/* ---------- أمر شغل جديد ---------- */
 function fillDeptSelects(){
   var d = Store.data();
   var depts = d.departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
-  var opts = depts.map(function(x){ return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('');
+  var opts = depts.map(function(x){ return '<option value="' + x.id + '">' + esc(deptLabel(x)) + '</option>'; }).join('');
   $('fDept').innerHTML = opts;
   $('newMachineDept').innerHTML = opts;
   $('lDept').innerHTML = '<option value="">كل الأقسام</option>' + opts;
@@ -682,17 +1242,77 @@ function prepareEntry(){
   fillMachineSelect();
   var lastTech = localStorage.getItem('mnt_last_tech') || '';
   if (!$('fTech').value && lastTech) $('fTech').value = lastTech;
+  $('fTechBtn').textContent = $('fTech').value || 'اختار الفني';
+  setEntryType(state.entryType);
+  setEntryStatus(state.entryStatus);
+  $('fPriority').value = state.entryPriority;
 }
 $('fDept').addEventListener('change', fillMachineSelect);
 $('fSearch').addEventListener('input', fillMachineSelect);
 
-function setType(t){
+function setEntryType(t){
   state.entryType = t;
-  $('btnSudden').setAttribute('aria-pressed', String(t === 'sudden'));
-  $('btnPrev').setAttribute('aria-pressed', String(t === 'preventive'));
+  [['tSudden','sudden'],['tPrev','preventive'],['tRepair','repair'],['tProject','project']].forEach(function(p){
+    $(p[0]).setAttribute('aria-pressed', String(p[1] === t));
+  });
 }
-$('btnSudden').addEventListener('click', function(){ setType('sudden'); });
-$('btnPrev').addEventListener('click', function(){ setType('preventive'); });
+function setEntryStatus(s){
+  state.entryStatus = s;
+  $('sClosed').setAttribute('aria-pressed', String(s === 'closed'));
+  $('sOpen').setAttribute('aria-pressed', String(s === 'open'));
+}
+function openTechPicker(current, cb){
+  openSheet('<h3>اختار الفني</h3>' +
+    '<input type="search" id="tpSearch" placeholder="اسم أو كود الفني">' +
+    '<div id="tpList" style="max-height:40vh;overflow:auto;margin-top:8px"></div>' +
+    '<label for="tpFree" style="margin-top:12px">أو اكتب اسم مش في القائمة</label>' +
+    '<input type="text" id="tpFree" value="' + esc(current || '') + '">' +
+    '<div class="row actions" style="margin-top:12px">' +
+      '<button class="btn btn-ghost" id="tpCancel">إلغاء</button>' +
+      '<button class="btn btn-primary" id="tpOk">تمام</button>' +
+    '</div>');
+  function draw(){
+    var q = ($('tpSearch').value || '').trim().toLowerCase();
+    var list = Store.data().technicians.filter(function(t){
+      if (!q) return true;
+      return (t.code + ' ' + t.name + ' ' + t.phone).toLowerCase().indexOf(q) >= 0;
+    }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ar'); });
+    $('tpList').innerHTML = list.length ? list.map(function(t){
+      return '<div class="list-line"><div><div class="nm">' + esc(t.name) + '</div>' +
+        '<div class="sub2">' + esc(t.code || 'بدون كود') + ' · ' + esc(t.deptId ? deptName(t.deptId) : (t.sect || 'بدون قسم')) + '</div></div>' +
+        '<button class="btn btn-sm btn-primary" data-pick="' + t.id + '">اختار</button></div>';
+    }).join('') : '<div class="empty">مفيش فنيين مسجلين. اكتب الاسم تحت، أو ضيفهم من الإعدادات.</div>';
+    $('tpList').querySelectorAll('button[data-pick]').forEach(function(b){
+      b.onclick = function(){
+        var t = Store.techById(b.dataset.pick);
+        closeSheet();
+        cb({ id: t.id, name: t.name });
+      };
+    });
+  }
+  $('tpSearch').addEventListener('input', draw);
+  draw();
+  $('tpCancel').onclick = closeSheet;
+  $('tpOk').onclick = function(){
+    var nm = ($('tpFree').value || '').trim();
+    closeSheet();
+    cb({ id: '', name: nm });
+  };
+}
+$('fTechBtn').addEventListener('click', function(){
+  openTechPicker($('fTech').value, function(t){
+    $('fTech').value = t.name || '';
+    $('fOwnerId').value = t.id || '';
+    $('fTechBtn').textContent = t.name || 'اختار الفني';
+  });
+});
+
+$('tSudden').addEventListener('click', function(){ setEntryType('sudden'); });
+$('tPrev').addEventListener('click', function(){ setEntryType('preventive'); });
+$('tRepair').addEventListener('click', function(){ setEntryType('repair'); });
+$('tProject').addEventListener('click', function(){ setEntryType('project'); });
+$('sClosed').addEventListener('click', function(){ setEntryStatus('closed'); });
+$('sOpen').addEventListener('click', function(){ setEntryStatus('open'); });
 
 $('entryForm').addEventListener('submit', function(e){
   e.preventDefault();
@@ -701,25 +1321,37 @@ $('entryForm').addEventListener('submit', function(e){
   if (!deptId){ showToast('اختار القسم الأول'); return; }
   var h = Number($('fHours').value) || 0;
   var m = Number($('fMins').value) || 0;
-  if (h === 0 && m === 0){
+  if (h === 0 && m === 0 && state.entryStatus === 'closed'){
     showToast('اكتب مدة التوقف (ساعات أو دقايق)');
     $('fHours').focus();
     return;
   }
-  if (m > 59){ m = 59; }
-  var rec = Store.addBreakdown({
+  if (m > 59) m = 59;
+  if (Number(String(date).slice(0, 4)) >= 2027 && !($('fDesc').value || '').trim()){
+    showToast('وصف العطل مطلوب من 2027 — اكتبه قبل الحفظ');
+    $('fDesc').focus();
+    return;
+  }
+  var rec = Store.addOrder({
     date: date, deptId: deptId, machineId: $('fMachine').value,
-    type: state.entryType, hours: h, minutes: m,
+    type: (state.entryType === 'preventive') ? 'preventive' : (state.entryType === 'project' ? 'project' : 'sudden'),
+    woType: state.entryType,
+    status: state.entryStatus,
+    priority: $('fPriority').value,
+    owner: $('fTech').value,
+    ownerId: $('fOwnerId').value,
+    hours: h, minutes: m,
     desc: $('fDesc').value, action: $('fAction').value, tech: $('fTech').value
   });
+  if (!rec){ showToast('مش قادر أحفظ الأمر — اتأكد من البيانات'); return; }
   localStorage.setItem('mnt_last_tech', $('fTech').value || '');
   $('fHours').value = ''; $('fMins').value = '';
   $('fDesc').value = ''; $('fAction').value = '';
-  showToast('اتحفظ: ' + deptName(rec.deptId) + ' — ' + fmtHM(totalMinutes(rec)));
+  showToast('أمر #' + rec.no + ': ' + deptName(rec.deptId) + ' — ' + fmtHM(totalMinutes(rec)));
   renderHome();
 });
 
-/* ---------- قائمة الأعطال ---------- */
+/* ---------- أوامر الشغل ---------- */
 function weekOptions(count){
   var cur = weekOf(todayISO()).start;
   var out = [];
@@ -730,25 +1362,47 @@ function weekOptions(count){
   }
   return out;
 }
-function renderList(){
-  var sel = $('lWeek');
-  if (!sel.options.length){
-    sel.innerHTML = weekOptions(14).map(function(o){
-      return '<option value="' + o.start + '">' + esc(o.label) + '</option>';
+function monthOptions(){
+  var out = [], now = new Date();
+  for (var i = 0; i < 18; i++){
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    out.push({ key: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'),
+               label: AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear() });
+  }
+  return out;
+}
+var STATUS_LABEL = { open:'مفتوح', progress:'جاري', closed:'مقفول' };
+var STATUS_CLASS = { open:'s', progress:'w', closed:'p' };
+var TYPE_LABEL = { sudden:'فجائي', preventive:'وقائي', repair:'إصلاح', other:'غير مصنف', project:'مشاريع جديدة' };
+var PRIO_LABEL = { high:'عالية', medium:'متوسطة', low:'منخفضة' };
+
+function orderLabel(o){
+  var m = o.machineId ? machineById(o.machineId) : null;
+  return m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة';
+}
+function renderList(keepLimit){
+  if (!keepLimit) state.listLimit = 150;
+  if (!$('lMonth').options.length){
+    $('lMonth').innerHTML = '<option value="">كل الشهور</option>' + monthOptions().map(function(o){
+      return '<option value="' + o.key + '">' + esc(o.label) + '</option>';
     }).join('');
-    sel.value = state.listWeek;
   }
   var prevDept = $('lDept').value;
   fillDeptSelects();
   if (prevDept) $('lDept').value = prevDept;
+  $('lStatus').value = state.listStatus;
 
-  var w = weekOf(sel.value || todayISO());
   var deptId = $('lDept').value;
+  var status = state.listStatus;
+  var monthKey = $('lMonth').value;
   var q = ($('lMachine').value || '').trim().toLowerCase();
 
-  var rows = Store.data().breakdowns.filter(function(r){
-    if (!inWeek(r, w)) return false;
+  var rows = Store.data().orders.filter(function(r){
+    if (status === 'open' && r.status === 'closed') return false;
+    if (status === 'progress' && r.status !== 'progress') return false;
+    if (status === 'closed' && r.status !== 'closed') return false;
     if (deptId && r.deptId !== deptId) return false;
+    if (monthKey && String(r.date).slice(0,7) !== monthKey) return false;
     if (q){
       var m = r.machineId ? machineById(r.machineId) : null;
       var hay = m ? (m.code + ' ' + m.name).toLowerCase() : '';
@@ -757,58 +1411,205 @@ function renderList(){
     return true;
   }).sort(function(a,b){
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-    return a.createdAt < b.createdAt ? 1 : -1;
+    return (b.no || 0) - (a.no || 0);
   });
 
-  $('listCount').textContent = rows.length + ' عطل في ' + weekLabel(w) +
-    (rows.length ? ' — إجمالي ' + fmtHM(rows.reduce(function(s,r){ return s + totalMinutes(r); }, 0)) : '');
+  var openN = rows.filter(function(r){ return r.status !== 'closed'; }).length;
+  var shown = rows.slice(0, state.listLimit || 150);
+  $('listCount').textContent = rows.length + ' أمر' + (openN ? ' — منهم ' + openN + ' مفتوح' : '') +
+    (monthKey ? '' : ' (كل الشهور)') +
+    (rows.length > shown.length ? ' — بيعرض ' + shown.length : '');
 
   var body = $('listBody');
   if (!rows.length){
-    body.innerHTML = '<div class="empty">مفيش أعطال في الأسبوع ده بالفلاتر دي.</div>';
+    body.innerHTML = '<div class="empty">مفيش أوامر بالفلاتر دي.</div>';
     return;
   }
-  body.innerHTML = rows.map(function(r){
-    var m = r.machineId ? machineById(r.machineId) : null;
-    var mach = m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة';
+  body.innerHTML = shown.map(function(r){
+    var tot = totalMinutes(r);
     return '<div class="item" data-id="' + r.id + '">' +
-      '<div class="l1"><span class="m">' + esc(mach) + '</span>' +
-      '<span class="chip ' + (r.type === 'preventive' ? 'p' : 's') + '">' + (r.type === 'preventive' ? 'وقائي' : 'فجائي') + '</span></div>' +
-      '<div class="meta">' + fmtDate(r.date) + ' · ' + esc(deptName(r.deptId)) + ' · ' + fmtHM(totalMinutes(r)) + (r.tech ? ' · ' + esc(r.tech) : '') + '</div>' +
+      '<div class="l1"><span class="m">#' + r.no + ' · ' + esc(orderLabel(r)) + '</span>' +
+      '<span class="chip ' + STATUS_CLASS[r.status] + '">' + STATUS_LABEL[r.status] + '</span></div>' +
+      '<div class="meta">' + fmtDate(r.date) + ' · ' + esc(deptName(r.deptId)) + ' · ' + TYPE_LABEL[r.woType] +
+        (tot ? ' · ' + fmtHM(tot) : '') + (r.owner ? ' · ' + esc(r.owner) : '') + '</div>' +
       (r.desc ? '<div class="desc">' + esc(r.desc) + '</div>' : '') +
     '</div>';
-  }).join('');
+  }).join('') +
+  (rows.length > shown.length ? '<button class="btn btn-ghost btn-block" style="margin-top:10px" id="lMore">عرض المزيد (' + fmtInt(rows.length - shown.length) + ' فاضل)</button>' : '');
+  if ($('lMore')) $('lMore').onclick = function(){ state.listLimit = (state.listLimit || 150) + 150; renderList(true); };
 }
-$('lWeek').addEventListener('change', function(){ state.listWeek = this.value; renderList(); });
+$('lStatus').addEventListener('change', function(){ state.listStatus = this.value; renderList(); });
+$('lMonth').addEventListener('change', renderList);
 $('lDept').addEventListener('change', renderList);
 $('lMachine').addEventListener('input', renderList);
 $('listBody').addEventListener('click', function(e){
   var el = e.target.closest('.item');
   if (!el) return;
-  var r = Store.data().breakdowns.filter(function(x){ return x.id === el.dataset.id; })[0];
-  if (!r) return;
+  var r = Store.data().orders.filter(function(x){ return x.id === el.dataset.id; })[0];
+  if (r) openOrderSheet(r);
+});
+
+/* ---------- تفاصيل أمر الشغل ---------- */
+function openOrderSheet(r){
   var m = r.machineId ? machineById(r.machineId) : null;
-  var html = '<h3>' + esc(m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة') + '</h3>' +
-    '<div class="kv"><span>التاريخ</span><span>' + fmtDate(r.date) + ' (' + AR_DAYS[d2(r.date).getDay()] + ')</span></div>' +
+  var partsCost = (r.parts || []).reduce(function(s,p){ return s + Math.round(p.qty * p.price / 100); }, 0);
+  var partsHtml = (r.parts || []).length
+    ? (r.parts || []).map(function(p, i){
+        return '<div class="list-line"><div><div class="nm">' + esc(p.name || p.code) + '</div>' +
+          '<div class="sub2">' + esc(p.code) + ' · ' + fmtH(p.qty/100) + ' ' + esc(p.unit) + ' × ' + fmtMoney(p.price) + ' = ' + fmtMoney(Math.round(p.qty * p.price / 100)) + '</div></div>' +
+          '<button class="btn btn-sm btn-danger" data-delpart="' + i + '">حذف</button></div>';
+      }).join('')
+    : '<div class="empty" style="padding:12px">مفيش قطع مصروفة على الأمر ده.</div>';
+
+  var html =
+    '<h3>أمر شغل #' + r.no + '</h3>' +
+    '<div class="kv"><span>الحالة</span><span>' + STATUS_LABEL[r.status] + '</span></div>' +
+    '<div class="kv"><span>النوع</span><span>' + TYPE_LABEL[r.woType] + '</span></div>' +
+    '<div class="kv"><span>الأولوية</span><span>' + PRIO_LABEL[r.priority] + '</span></div>' +
     '<div class="kv"><span>القسم</span><span>' + esc(deptName(r.deptId)) + '</span></div>' +
-    '<div class="kv"><span>النوع</span><span>' + (r.type === 'preventive' ? 'وقائي' : 'فجائي') + '</span></div>' +
-    '<div class="kv"><span>مدة التوقف</span><span>' + fmtHM(totalMinutes(r)) + '</span></div>' +
-    '<div class="kv"><span>الفني</span><span>' + esc(r.tech || '—') + '</span></div>' +
+    '<div class="kv"><span>الماكينة</span><span>' + esc(m ? ((m.code ? m.code + ' — ' : '') + m.name) : (r.machineCode || 'غير محدد')) + '</span></div>' +
+    '<div class="kv"><span>تاريخ الفتح</span><span>' + fmtDate(r.openedAt || r.date) + '</span></div>' +
+    '<div class="kv"><span>تاريخ الإغلاق</span><span>' + (r.closedAt ? fmtDate(r.closedAt) : '—') + '</span></div>' +
+    '<div class="kv"><span>مدة التوقف</span><span>' + (totalMinutes(r) ? fmtHM(totalMinutes(r)) : '—') + '</span></div>' +
+    '<div class="kv"><span>الفني المسؤول</span><span>' + esc(r.owner || r.tech || '—') + '</span></div>' +
+    ((r.workers || []).length > 1 ? '<div class="kv"><span>الفنيين كلهم</span><span>' + esc((r.workers || []).map(function(w){ return w.name || w.code; }).join(' · ')) + '</span></div>' : '') +
+    (r.note ? '<div class="kv"><span>قطع مذكورة في الكارتة</span><span>' + esc(r.note) + '</span></div>' : '') +
+    (r.flag ? '<div class="note" style="margin-top:8px">' + esc(r.flag) + '</div>' : '') +
+    (r.planRef ? '<div class="kv"><span>من خطة الصيانة</span><span>' + pmMonthName(r.planRef.month) + ' ' + r.planRef.year + '</span></div>' : '') +
     '<div style="margin-top:12px"><b>وصف العطل</b><div>' + esc(r.desc || '—') + '</div></div>' +
     '<div style="margin-top:10px"><b>الإجراء المتخذ</b><div>' + esc(r.action || '—') + '</div></div>' +
-    '<div class="row" style="margin-top:16px">' +
-      '<button class="btn btn-ghost" id="sheetClose">إغلاق</button>' +
-      '<button class="btn btn-danger" id="sheetDel">حذف العطل</button>' +
-    '</div>';
+    '<div style="margin-top:14px"><b>قطع الغيار</b>' + partsHtml +
+      '<div style="font-weight:700; margin-top:6px">إجمالي القطع: ' + fmtMoney(partsCost) + '</div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:8px" id="oAddPart">+ إضافة قطعة للأمر</button>' +
+    '</div>' +
+    '<div class="row actions" style="margin-top:16px">' +
+      (r.status === 'closed'
+        ? '<button class="btn btn-ghost" id="oReopen">إعادة فتح</button>'
+        : '<button class="btn btn-primary" id="oClose">إغلاق الأمر</button>') +
+      (r.status === 'open' ? '<button class="btn btn-ghost" id="oStart">بدء التنفيذ</button>' : '') +
+    '</div>' +
+    '<button class="btn btn-danger btn-block" style="margin-top:8px" id="oDel">حذف الأمر</button>' +
+    '<button class="btn btn-ghost btn-block" style="margin-top:8px" id="oCloseSheet">إغلاق النافذة</button>';
+
   openSheet(html);
-  $('sheetClose').onclick = closeSheet;
-  $('sheetDel').onclick = function(){
-    if (!confirm('تحذف العطل ده نهائي؟')) return;
-    Store.removeBreakdown(r.id);
-    closeSheet(); renderList(); renderHome();
+  $('oCloseSheet').onclick = closeSheet;
+
+  $('oAddPart').onclick = function(){ openPartPicker(r); };
+  var delBtns = $('sheet').querySelectorAll('button[data-delpart]');
+  delBtns.forEach(function(b){
+    b.onclick = function(){
+      var i = Number(b.dataset.delpart);
+      var line = r.parts[i];
+      if (!line) return;
+      if (!confirm('ترجّع «' + (line.name || line.code) + '» للرصيد وتشيلها من الأمر؟')) return;
+      Store.removeOrderPart(r.id, i);
+      var fresh = Store.data().orders.filter(function(x){ return x.id === r.id; })[0];
+      openOrderSheet(fresh); renderParts();
+    };
+  });
+  if ($('oClose')) $('oClose').onclick = function(){ openCloseOrder(r); };
+  if ($('oStart')) $('oStart').onclick = function(){
+    Store.updateOrder(r.id, { status: 'progress' });
+    closeSheet(); renderList();
+    showToast('الأمر #' + r.no + ' جاري');
+  };
+  if ($('oReopen')) $('oReopen').onclick = function(){
+    Store.updateOrder(r.id, { status: 'open', closedAt: '' });
+    closeSheet(); renderList();
+    showToast('اتفتح تاني');
+  };
+  $('oDel').onclick = function(){
+    if (!confirm('تحذف الأمر #' + r.no + ' نهائي؟ القطع اللي عليه هترجع للرصيد.')) return;
+    Store.deleteOrder(r.id);
+    closeSheet(); renderList(); renderHome(); renderParts();
     showToast('اتحذف');
   };
-});
+}
+
+function openCloseOrder(r, tech, dateVal){
+  var chosen = tech || { id: r.ownerId || '', name: r.owner || r.tech || localStorage.getItem('mnt_last_tech') || '' };
+  var dv = dateVal || todayISO();
+  openSheet('<h3>إغلاق الأمر #' + r.no + '</h3>' +
+    '<label for="cDate">تاريخ الإغلاق</label>' +
+    '<input type="date" id="cDate" value="' + dv + '">' +
+    '<label>الفني اللي قفل الأمر</label>' +
+    '<button type="button" class="btn btn-block" id="cTechBtn">' + esc(chosen.name || 'اختار الفني') + '</button>' +
+    '<div class="row actions" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="cCancel">إلغاء</button>' +
+      '<button class="btn btn-primary" id="cOk">إغلاق الأمر</button>' +
+    '</div>');
+  $('cCancel').onclick = function(){ openOrderSheet(r); };
+  $('cTechBtn').onclick = function(){
+    var d = $('cDate').value;
+    openTechPicker(chosen.name, function(t){ openCloseOrder(r, t, d); });
+  };
+  $('cOk').onclick = function(){
+    var d = $('cDate').value || todayISO();
+    Store.closeOrder(r.id, d, chosen.name, chosen.id);
+    if (chosen.name) localStorage.setItem('mnt_last_tech', chosen.name);
+    closeSheet(); renderList(); renderHome();
+    if (state.screen === 'pm') renderPM();
+    showToast('اتقفل الأمر #' + r.no);
+  };
+}
+
+function openPartPicker(order){
+  var html = '<h3>إضافة قطعة للأمر #' + order.no + '</h3>' +
+    '<input type="search" id="ppSearch" placeholder="كود أو اسم القطعة">' +
+    '<div id="ppList" style="max-height:44vh; overflow:auto; margin-top:8px"></div>' +
+    '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="ppCancel">إلغاء</button>';
+  openSheet(html);
+  $('ppCancel').onclick = function(){ openOrderSheet(Store.data().orders.filter(function(x){ return x.id === order.id; })[0]); };
+
+  function draw(){
+    var q = ($('ppSearch').value || '').trim().toLowerCase();
+    var list = Store.data().parts.filter(function(p){
+      if (!q) return true;
+      return (p.code + ' ' + p.name).toLowerCase().indexOf(q) >= 0;
+    }).sort(function(a,b){ return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true }); }).slice(0, 40);
+    $('ppList').innerHTML = list.length ? list.map(function(p){
+      return '<div class="list-line" data-pid="' + p.id + '"><div><div class="nm">' + esc(p.name || p.code) + '</div>' +
+        '<div class="sub2">' + esc(p.code) + ' · الرصيد ' + fmtH(p.balance/100) + ' · ' + fmtMoney(p.price) + '</div></div>' +
+        '<button class="btn btn-sm btn-primary" data-pick="' + p.id + '">اختار</button></div>';
+    }).join('') : '<div class="empty">مفيش قطع مطابقة.</div>';
+
+    $('ppList').querySelectorAll('button[data-pick]').forEach(function(b){
+      b.onclick = function(){
+        var p = Store.data().parts.filter(function(x){ return x.id === b.dataset.pick; })[0];
+        askQty(p);
+      };
+    });
+  }
+  $('ppSearch').addEventListener('input', draw);
+  draw();
+
+  function askQty(p){
+    openSheet('<h3>' + esc(p.name || p.code) + '</h3>' +
+      '<div class="kv"><span>الكود</span><span>' + esc(p.code) + '</span></div>' +
+      '<div class="kv"><span>الرصيد الحالي</span><span>' + fmtH(p.balance/100) + ' ' + esc(p.unit) + '</span></div>' +
+      '<div class="kv"><span>سعر الوحدة</span><span>' + fmtMoney(p.price) + '</span></div>' +
+      '<label for="ppQty" style="margin-top:12px">الكمية المصروفة</label>' +
+      '<input type="text" id="ppQty" inputmode="decimal" placeholder="0.00">' +
+      '<div class="row actions" style="margin-top:16px">' +
+        '<button class="btn btn-ghost" id="ppBack">رجوع</button>' +
+        '<button class="btn btn-primary" id="ppOk">صرف</button>' +
+      '</div>');
+    $('ppBack').onclick = function(){ openPartPicker(order); };
+    $('ppOk').onclick = function(){
+      var qty = parseCents($('ppQty').value);
+      if (!qty || qty <= 0){ showToast('اكتب كمية صحيحة'); return; }
+      var part = Store.data().parts.filter(function(x){ return x.id === p.id; })[0];
+      if (qty > part.balance){
+        if (!confirm('الرصيد المسجل ' + fmtH(part.balance/100) + ' والكمية المطلوبة ' + fmtH(qty/100) + '.\nلو صرفت، الرصيد هيبقى سالب لحد ما تظبطه من تاب القطع.\nتصرف برضه؟')) return;
+      }
+      var res = Store.addPartToOrder(order.id, p.id, qty);
+      if (!res.ok){ showToast('مقدرتش أصرف القطعة'); return; }
+      var fresh = Store.data().orders.filter(function(x){ return x.id === order.id; })[0];
+      openOrderSheet(fresh); renderParts();
+      showToast('اتصرفت: ' + (p.name || p.code) + ' — الرصيد بقى ' + fmtH(res.after/100));
+    };
+  }
+}
 
 /* ---------- التقرير ---------- */
 function renderReport(){
@@ -833,11 +1634,448 @@ function renderReport(){
   $('repNote').innerHTML = '<b>طريقة الحساب:</b> كل قسم لوحده، وإجماليه هو مجموع الساعات والدقايق الفعلية ' +
     'ثم يتقرّب: من 20 لـ40 دقيقة = 0.5 ساعة، ومن 45 دقيقة لـ1:30 = ساعة، وأي إجمالي قريب من ساعة كاملة يتقرّب لساعة، ' +
     'وغير كده لأقرب نص ساعة، وأي مدة أقل من ربع ساعة بتتحسب نص ساعة (أصغر وحدة في الشيت). الأرقام فوق هي بعد التقريب. ' +
-    'الخام للأسبوع: ' + fmtHM(t.suddenMin) + ' فجائي، ' + fmtHM(t.prevMin) + ' وقائي، ' + t.count + ' عطل.';
+    'الخام للأسبوع: ' + fmtHM(t.suddenMin) + ' فجائي، ' + fmtHM(t.prevMin) + ' وقائي، ' + t.count + ' أمر مقفول. ' +
+    'الأوامر اللي لسه مفتوحة مش بتتحسب هنا لحد ما تتقفل.' +
+    (t.otherN ? ' وفيه ' + t.otherN + ' أمر من غير نوع محدد (' + fmtHM(t.otherMin) + ') متسجلين ومش محسوبين فجائي ولا وقائي.' : '') +
+    (t.projN ? ' وفيه ' + t.projN + ' أمر «مشاريع جديدة» (' + fmtHM(t.projMin) + ') متسجلين ومش محسوبين فجائي ولا وقائي.' : '');
 }
 $('wkPrev').addEventListener('click', function(){ state.repWeek = addDays(weekOf(state.repWeek).start, -7); renderReport(); });
 $('wkNext').addEventListener('click', function(){ state.repWeek = addDays(weekOf(state.repWeek).start, 7); renderReport(); });
 </script>
+
+<script>
+"use strict";
+/* ============================================================
+   المؤشرات: أرقام + رسومات SVG + تحليل
+   ============================================================ */
+var kpiState = { period:'month', showAll:{} };
+
+function kpiRange(period){
+  var now = new Date();
+  var start;
+  if (period === 'month') start = new Date(now.getFullYear(), now.getMonth(), 1);
+  else if (period === '3m') start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+  else start = new Date(now.getFullYear(), 0, 1);
+  var startISO = isoOf(start);
+  var endISO = isoOf(now);
+  var days = Math.max(1, Math.round((d2(endISO) - d2(startISO)) / 86400000) + 1);
+  return { start:startISO, end:endISO, days:days };
+}
+function kpiOrders(range){
+  return Store.data().orders.filter(function(o){ return o.date >= range.start && o.date <= range.end; });
+}
+function kpiClosed(orders){ return orders.filter(function(o){ return o.status === 'closed'; }); }
+function kpiClosedSudden(orders){ return kpiClosed(orders).filter(function(o){ return o.woType === 'sudden'; }); }
+function machineName(id){
+  var m = id ? machineById(id) : null;
+  return m ? ((m.code ? m.code + ' — ' : '') + m.name) : 'بدون كود ماكينة';
+}
+function fmtNum(v){ var n = Number(v)||0; return (Math.abs(n-Math.round(n))<0.05) ? String(Math.round(n)) : n.toFixed(1); }
+
+/* ---------- بيانات ---------- */
+function kpiDeptDowntime(orders){
+  var d = Store.data(), agg = {};
+  d.departments.forEach(function(dep){ agg[dep.id] = { label:dep.name, minutes:0, count:0 }; });
+  kpiClosed(orders).forEach(function(o){
+    if (!agg[o.deptId]) agg[o.deptId] = { label:'بدون قسم', minutes:0, count:0 };
+    agg[o.deptId].minutes += totalMinutes(o);
+  });
+  kpiClosedSudden(orders).forEach(function(o){
+    if (!agg[o.deptId]) agg[o.deptId] = { label:'بدون قسم', minutes:0, count:0 };
+    agg[o.deptId].count++;
+  });
+  return Object.keys(agg).map(function(k){
+    return { label:agg[k].label, minutes:agg[k].minutes, count:agg[k].count };
+  }).sort(function(a,b){ return b.minutes - a.minutes; });
+}
+function kpiMachineAgg(orders){
+  var agg = {};
+  kpiClosed(orders).forEach(function(o){
+    var k = o.machineId || 'none';
+    if (!agg[k]) agg[k] = { label:machineName(o.machineId), deptId:o.deptId, minutes:0, count:0, sudden:0 };
+    agg[k].minutes += totalMinutes(o);
+    agg[k].count++;
+    if (o.woType === 'sudden') agg[k].sudden++;
+  });
+  return agg;
+}
+function kpiTopDowntime(orders, n){
+  var agg = kpiMachineAgg(orders);
+  return Object.keys(agg).map(function(k){ return agg[k]; })
+    .sort(function(a,b){ return b.minutes - a.minutes; }).slice(0, n);
+}
+function kpiTopCount(orders, n){
+  var agg = kpiMachineAgg(orders);
+  return Object.keys(agg).map(function(k){ return agg[k]; })
+    .filter(function(x){ return x.sudden > 0; })
+    .sort(function(a,b){ return b.sudden - a.sudden || b.minutes - a.minutes; }).slice(0, n);
+}
+function kpiMttrMachine(orders){
+  var agg = kpiMachineAgg(orders);
+  return Object.keys(agg).map(function(k){
+    return { label:agg[k].label, minutes: agg[k].count ? agg[k].minutes / agg[k].count : 0, count: agg[k].count };
+  }).filter(function(x){ return x.count > 0; }).sort(function(a,b){ return b.minutes - a.minutes; });
+}
+function kpiMttrDept(orders){
+  var d = Store.data(), agg = {};
+  d.departments.forEach(function(dep){ agg[dep.id] = { label:dep.name, minutes:0, count:0 }; });
+  kpiClosedSudden(orders).forEach(function(o){
+    if (!agg[o.deptId]) agg[o.deptId] = { label:'بدون قسم', minutes:0, count:0 };
+    agg[o.deptId].minutes += totalMinutes(o);
+    agg[o.deptId].count++;
+  });
+  return Object.keys(agg).map(function(k){
+    return { label:agg[k].label, minutes: agg[k].count ? agg[k].minutes / agg[k].count : 0, count: agg[k].count };
+  }).filter(function(x){ return x.count > 0; }).sort(function(a,b){ return b.minutes - a.minutes; });
+}
+function kpiMtbf(orders){
+  var by = {};
+  kpiClosedSudden(orders).forEach(function(o){
+    if (!o.machineId) return;
+    var k = o.machineId;
+    if (!by[k]) by[k] = { label:machineName(o.machineId), dates:[] };
+    by[k].dates.push(o.date);
+  });
+  var out = [];
+  Object.keys(by).forEach(function(k){
+    var ds = by[k].dates.slice().sort();
+    if (ds.length < 2) return;
+    var gaps = [];
+    for (var i = 1; i < ds.length; i++) gaps.push((d2(ds[i]) - d2(ds[i-1])) / 86400000);
+    out.push({ label:by[k].label, days: gaps.reduce(function(s,g){ return s+g; }, 0) / gaps.length, count: ds.length });
+  });
+  return out.sort(function(a,b){ return a.days - b.days; });
+}
+function workingDaysIn(days, perWeek){
+  return Math.max(1, Math.round(days * (perWeek || 6) / 7));
+}
+function kpiAvailability(orders, days){
+  var d = Store.data(), per = {};
+  var cfg = d.settings || { workDays:6, dayHours:24 };
+  var wd = workingDaysIn(days, cfg.workDays);
+  d.departments.forEach(function(dep){
+    var mc = d.machines.filter(function(m){ return m.deptId === dep.id; }).length;
+    if (mc) per[dep.id] = { label:dep.name, machines:mc, minutes:0 };
+  });
+  kpiClosed(orders).forEach(function(o){
+    if (per[o.deptId]) per[o.deptId].minutes += totalMinutes(o);
+  });
+  return Object.keys(per).map(function(k){
+    var x = per[k];
+    var cap = x.machines * wd * cfg.dayHours * 60;
+    return { label:x.label, pct: cap ? Math.max(0, 100 - (x.minutes / cap) * 100) : 100, machines:x.machines };
+  }).sort(function(a,b){ return a.pct - b.pct; });
+}
+function kpiTable(key, title, rows, fmt, firstCol, note, limit){
+  if (!rows.length) return '<div class="card"><h2>' + title + '</h2><div class="empty">مفيش بيانات كفاية في الفترة دي.</div></div>';
+  var lim = limit || 8;
+  var showAll = !!kpiState.showAll[key];
+  var list = showAll ? rows : rows.slice(0, lim);
+  return '<div class="card"><h2>' + title.name + '</h2>' +
+    (rows.length > lim ? '<button class="btn btn-sm btn-ghost" data-kpi="' + key + '" style="margin-bottom:8px">' +
+      (showAll ? 'أقل' : 'الكل (' + rows.length + ')') + '</button>' : '') +
+    '<table><thead><tr><th>' + firstCol + '</th><th class="num">' + title.unit + '</th></tr></thead><tbody>' +
+    list.map(function(r){ return '<tr><td>' + esc(r.label) + '</td><td class="num">' + fmt(r) + '</td></tr>'; }).join('') +
+    '</tbody></table><p class="hint">' + note + '</p></div>';
+}
+function kpiRepeat(orders){
+  var agg = kpiMachineAgg(orders);
+  return Object.keys(agg).map(function(k){ return agg[k]; })
+    .filter(function(x){ return x.sudden >= 3; })
+    .sort(function(a,b){ return b.sudden - a.sudden; });
+}
+function kpiPartsCost(orders){
+  var agg = {};
+  orders.forEach(function(o){
+    if (!o.parts || !o.parts.length) return;
+    var k = o.machineId || 'none';
+    if (!agg[k]) agg[k] = { label:machineName(o.machineId), deptId:o.deptId, cents:0 };
+    o.parts.forEach(function(p){ agg[k].cents += Math.round(p.qty * p.price / 100); });
+  });
+  return Object.keys(agg).map(function(k){ return agg[k]; }).sort(function(a,b){ return b.cents - a.cents; });
+}
+function kpiPartsByDept(orders){
+  var agg = {};
+  orders.forEach(function(o){
+    if (!o.parts || !o.parts.length) return;
+    var k = o.deptId || 'none';
+    if (!agg[k]) agg[k] = { label:o.deptId ? deptName(o.deptId) : 'بدون قسم', cents:0 };
+    o.parts.forEach(function(p){ agg[k].cents += Math.round(p.qty * p.price / 100); });
+  });
+  return Object.keys(agg).map(function(k){ return agg[k]; }).sort(function(a,b){ return b.cents - a.cents; });
+}
+function kpiTrend(){
+  var orders = Store.data().orders.filter(function(o){ return o.status === 'closed'; });
+  if (!orders.length) return [];
+  var minKey = null, maxKey = null;
+  orders.forEach(function(o){
+    var k = String(o.date).slice(0,7);
+    if (!minKey || k < minKey) minKey = k;
+    if (!maxKey || k > maxKey) maxKey = k;
+  });
+  var out = [], cur = maxKey;
+  for (var i = 0; i < 12 && cur >= minKey; i++){
+    out.unshift({ key:cur, label:AR_MONTHS[Number(cur.slice(5,7)) - 1], sudden:0, prev:0 });
+    var d = new Date(Number(cur.slice(0,4)), Number(cur.slice(5,7)) - 2, 1);
+    cur = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  }
+  orders.forEach(function(o){
+    var k = String(o.date).slice(0,7);
+    var row = out.filter(function(x){ return x.key === k; })[0];
+    if (!row) return;
+    if (o.type === 'preventive') row.prev += totalMinutes(o); else if (o.type !== 'other' && o.type !== 'project') row.sudden += totalMinutes(o);
+  });
+  return out;
+}
+function kpiPmMonths(){
+  var years = planYears();
+  if (!years.length) return null;
+  var year = years[0];
+  var out = [];
+  for (var m = 1; m <= 12; m++){
+    var due = 0, covered = 0;
+    Store.data().plan.forEach(function(p){
+      if (p.year !== year || !p.months || p.months[m] == null) return;
+      due++;
+      if ((p.done && p.done[m]) || (p.opened && p.opened[m])) covered++;
+    });
+    out.push({ month:m, label:PLAN_MONTHS[m-1], due:due, covered:covered, pct: due ? (covered/due*100) : null });
+  }
+  return { year:year, months:out };
+}
+
+/* ---------- رسومات SVG ---------- */
+function svgWrap(inner, W, H){
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="xMidYMid meet" ' +
+    'style="display:block;direction:rtl" role="img">' + inner + '</svg>';
+}
+function chartBars(items, unit){
+  var W = 340, H = 150, padB = 30, padT = 14, padR = 6, padL = 6;
+  if (!items.length) return '<div class="empty">مفيش بيانات.</div>';
+  var max = Math.max.apply(null, items.map(function(d){ return d.value; }).concat([1]));
+  var n = items.length, bw = (W - padL - padR) / n;
+  var inner = items.map(function(d, i){
+    var w = Math.max(3, bw * 0.62);
+    var x = W - padR - bw * (i + 1) + (bw - w) / 2;
+    var h = Math.max(1, (H - padB - padT) * (d.value / max));
+    var y = H - padB - h;
+    return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (d.color || '#13795b') + '"/>' +
+      '<text x="' + (x + w/2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" font-size="8.5" text-anchor="middle" fill="#5c6b66">' + fmtNum(d.value) + '</text>' +
+      '<text x="' + (x + w/2).toFixed(1) + '" y="' + (H - padB + 11) + '" font-size="8" text-anchor="middle" fill="#33433d">' + esc(d.short || d.label) + '</text>';
+  }).join('');
+  return svgWrap(inner, W, H) + '<div class="hint" style="text-align:center">' + esc(unit || '') + '</div>';
+}
+function chartHBars(items){
+  if (!items.length) return '<div class="empty">مفيش بيانات.</div>';
+  var W = 340, rowH = 36, H = items.length * rowH + 4;
+  var max = Math.max.apply(null, items.map(function(d){ return d.value; }).concat([1]));
+  var inner = items.map(function(d, i){
+    var y = i * rowH + 11;
+    var barW = Math.max(2, (W - 60) * (d.value / max));
+    var label = String(d.label || '');
+    if (label.length > 30) label = label.slice(0, 29) + '…';
+    return '<text x="' + (W - 4) + '" y="' + y + '" font-size="9" text-anchor="end" fill="#12211c">' + esc(label) + '</text>' +
+      '<rect x="' + (W - 4 - barW).toFixed(1) + '" y="' + (y + 6) + '" width="' + barW.toFixed(1) + '" height="9" rx="3" fill="' + (d.color || '#0f5ea8') + '"/>' +
+      '<text x="' + (W - 8 - barW).toFixed(1) + '" y="' + (y + 14) + '" font-size="8.5" text-anchor="end" fill="#5c6b66">' + fmtNum(d.value) + '</text>';
+  }).join('');
+  return svgWrap(inner, W, H);
+}
+function chartTrend(months){
+  if (months.length < 2) return '<div class="empty">محتاج شهرين على الأقل.</div>';
+  var W = 340, H = 160, padB = 24, padT = 16, padR = 10, padL = 10;
+  var max = 1;
+  months.forEach(function(m){ max = Math.max(max, m.sudden, m.prev); });
+  var n = months.length, step = (W - padL - padR) / (n - 1);
+  function x(i){ return W - padR - i * step; }
+  function y(v){ return padT + (H - padB - padT) * (1 - v / max); }
+  function poly(key, color){
+    var pts = months.map(function(m, i){ return x(i).toFixed(1) + ',' + y(m[key]).toFixed(1); }).join(' ');
+    var dots = months.map(function(m, i){
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(m[key]).toFixed(1) + '" r="2.2" fill="' + color + '"/>';
+    }).join('');
+    return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2"/>' + dots;
+  }
+  var labels = months.map(function(m, i){
+    if (n > 8 && i % 2) return '';
+    return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" font-size="7.5" text-anchor="middle" fill="#5c6b66">' +
+      esc(String(m.label).slice(0, 3)) + '</text>';
+  }).join('');
+  var axis = '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#d9e2df"/>';
+  return svgWrap(axis + poly('sudden', '#b3261e') + poly('prev', '#0f5ea8') + labels, W, H) +
+    '<div class="hint" style="text-align:center"><span style="color:#b3261e">● فجائي</span> &nbsp; <span style="color:#0f5ea8">● وقائي</span> — ساعات</div>';
+}
+function chartPm(months){
+  var rows = months.filter(function(m){ return m.pct !== null; });
+  if (!rows.length) return '<div class="empty">مفيش خطة صيانة مستوردة.</div>';
+  var W = 340, rowH = 30, H = rows.length * rowH + 6;
+  var inner = rows.map(function(m, i){
+    var y = i * rowH + 12;
+    var pct = m.pct || 0;
+    var w = Math.max(1, (W - 120) * (pct / 100));
+    var color = pct >= 90 ? '#13795b' : (pct >= 60 ? '#b8860b' : '#b3261e');
+    return '<text x="' + (W - 4) + '" y="' + y + '" font-size="9" text-anchor="end" fill="#12211c">' + esc(m.label) + '</text>' +
+      '<rect x="' + (W - 46) + '" y="' + (y - 9) + '" width="' + (W - 46 - 8) + '" height="9" fill="none"/>' +
+      '<rect x="' + (W - 4 - w).toFixed(1) + '" y="' + (y + 4) + '" width="' + w.toFixed(1) + '" height="8" rx="3" fill="' + color + '"/>' +
+      '<text x="' + (W - 8 - w).toFixed(1) + '" y="' + (y + 11) + '" font-size="8" text-anchor="end" fill="#5c6b66">' +
+        Math.round(pct) + '% (' + m.covered + '/' + m.due + ')</text>';
+  }).join('');
+  return svgWrap(inner, W, H);
+}
+
+/* ---------- التحليل ---------- */
+function prevRange(range){
+  var len = Math.round((d2(range.end) - d2(range.start)) / 86400000) + 1;
+  var end = addDays(range.start, -1);
+  var start = addDays(end, -(len - 1));
+  return { start:start, end:end, days:len };
+}
+function renderKpi(){
+  var range = kpiRange(kpiState.period);
+  var orders = kpiOrders(range);
+  var prev = prevRange(range);
+  var prevOrders = kpiOrders(prev);
+  $('kpiPeriod').value = kpiState.period;
+  $('kpiRange').textContent = 'من ' + fmtDate(range.start) + ' إلى ' + fmtDate(range.end) + ' · ' + orders.length + ' أمر';
+
+  var closed = kpiClosed(orders);
+  var downMin = closed.reduce(function(s,o){ return s + totalMinutes(o); }, 0);
+  var prevDown = kpiClosed(prevOrders).reduce(function(s,o){ return s + totalMinutes(o); }, 0);
+
+  var depts = kpiDeptDowntime(orders);
+  var topDown = kpiTopDowntime(orders, 10);
+  var topCount = kpiTopCount(orders, 5);
+  var repeat = kpiRepeat(orders);
+  var costM = kpiPartsCost(orders);
+  var costD = kpiPartsByDept(orders);
+  var trend = kpiTrend();
+  var pm = kpiPmMonths();
+
+  var cfg = Store.data().settings || { workDays:6, dayHours:24 };
+  var html = '';
+
+  html += '<div class="card"><h2>إعدادات حساب الإتاحة</h2>' +
+    '<label for="kpiWorkDays">أيام العمل في الأسبوع</label>' +
+    '<input type="number" id="kpiWorkDays" min="1" max="7" step="1" value="' + cfg.workDays + '">' +
+    '<label for="kpiDayHours">ساعات التشغيل في اليوم</label>' +
+    '<input type="number" id="kpiDayHours" min="1" max="24" step="1" value="' + cfg.dayHours + '">' +
+    '<p class="hint">الإتاحة بتتحسب على الأساس ده: (الزمن المخطط − التوقف المسجل) ÷ الزمن المخطط. ' +
+      'الافتراضي 6 أيام في الأسبوع (الجمعة أجازة) و24 ساعة في اليوم.</p></div>';
+
+  html += '<div class="stats">' +
+    '<div class="stat"><div class="num">' + closed.length + '</div><div class="lbl">أمر مقفول</div></div>' +
+    '<div class="stat s"><div class="num">' + (orders.length - closed.length) + '</div><div class="lbl">لسه مفتوح</div></div>' +
+    '<div class="stat"><div class="num">' + fmtNum(downMin/60) + '</div><div class="lbl">ساعة توقف</div></div>' +
+  '</div>';
+
+  var mttrM = kpiMttrMachine(orders);
+  var mttrD = kpiMttrDept(orders);
+  var mtbf = kpiMtbf(orders);
+  var avail = kpiAvailability(orders, range.days);
+
+  html += kpiTable('mttrM', { name:'MTTR — متوسط زمن الإصلاح لكل ماكينة', unit:'دقيقة' },
+    mttrM, function(r){ return Math.round(r.minutes) + ' د (' + r.count + ')'; }, 'الماكينة',
+    'متوسط (ساعات + دقايق) على الأوامر الفجائية المقفولة. الأعلى أولاً.', 8);
+  html += kpiTable('mttrD', { name:'MTTR لكل قسم', unit:'دقيقة' },
+    mttrD, function(r){ return Math.round(r.minutes) + ' د (' + r.count + ')'; }, 'القسم',
+    'نفس الحساب على مستوى القسم. الأعلى أولاً.', 8);
+  html += kpiTable('mtbf', { name:'MTBF — متوسط الزمن بين الأعطال', unit:'يوم' },
+    mtbf, function(r){ return r.days.toFixed(1) + ' (' + r.count + ')'; }, 'الماكينة',
+    'من تواريخ الأوامر المسجلة. الماكينات اللي عندها أمر واحد بس مش داخلة. الأقل أولاً.', 8);
+  html += kpiTable('avail', { name:'الإتاحة لكل قسم', unit:'%' },
+    avail, function(r){ return r.pct.toFixed(1) + '%'; }, 'القسم',
+    'الإتاحة = (الزمن المخطط − التوقف المسجل) ÷ الزمن المخطط. الزمن المخطط = عدد ماكينات القسم × ' +
+      workingDaysIn(range.days, cfg.workDays) + ' يوم عمل × ' + cfg.dayHours + ' ساعة. الأقل أولاً.', 8);
+
+  /* مقارنة بالفترة اللي قبلها */
+  var diff = downMin - prevDown;
+  var diffTxt, diffColor;
+  if (!prevDown && !downMin){ diffTxt = 'مفيش توقف مسجل في الفترتين.'; diffColor = 'var(--muted)'; }
+  else if (diff === 0){ diffTxt = 'نفس إجمالي التوقف بالظبط.'; diffColor = 'var(--muted)'; }
+  else if (!prevDown){
+    diffTxt = 'التوقف زاد ' + fmtNum(Math.abs(diff)/60) + ' ساعة، ومفيش توقف مسجل في الفترة اللي قبلها.';
+    diffColor = 'var(--sudden)';
+  }
+  else {
+    var pct = Math.abs(diff / prevDown * 100);
+    diffTxt = (diff > 0 ? 'التوقف زاد ' : 'التوقف قل ') + fmtNum(Math.abs(diff)/60) + ' ساعة (' + Math.round(pct) + '%)';
+    diffColor = diff > 0 ? 'var(--sudden)' : 'var(--green)';
+  }
+  html += '<div class="card"><h2>مقارنة بالفترة اللي قبلها</h2>' +
+    '<div class="kv"><span>الفترة السابقة</span><span>' + fmtDate(prev.start) + ' → ' + fmtDate(prev.end) + '</span></div>' +
+    '<div class="kv"><span>توقف الفترة السابقة</span><span>' + fmtNum(prevDown/60) + ' ساعة</span></div>' +
+    '<div class="kv"><span>توقف الفترة الحالية</span><span>' + fmtNum(downMin/60) + ' ساعة</span></div>' +
+    '<p style="font-weight:700;color:' + diffColor + ';margin:8px 0 0">' + esc(diffTxt) + '</p></div>';
+
+  /* الرسومات */
+  var deptBars = depts.filter(function(d){ return d.minutes > 0; }).slice(0, 8).map(function(d){
+    return { label:d.label, short:(String(d.label).indexOf('بدون') === 0 ? 'بدون' : String(d.label).slice(0, 8)), value:d.minutes/60 };
+  });
+  html += '<div class="card"><h2>ساعات التوقف لكل قسم</h2>' + chartBars(deptBars, 'بالساعات، الفترة المختارة') + '</div>';
+
+  var countBars = depts.filter(function(d){ return d.count > 0; }).slice(0, 8).map(function(d){
+    return { label:d.label, short:(String(d.label).indexOf('بدون') === 0 ? 'بدون' : String(d.label).slice(0, 8)), value:d.count, color:'#b8860b' };
+  });
+  html += '<div class="card"><h2>عدد الأعطال الفجائية لكل قسم</h2>' + chartBars(countBars, 'بالعدد، مش بالساعات — التكرار مش بالضرورة خطورة') + '</div>';
+
+  html += '<div class="card"><h2>أعلى 10 ماكينات في التوقف</h2>' +
+    chartHBars(topDown.map(function(m){
+      return { label:m.label + ' · ' + (m.deptId ? deptName(m.deptId) : 'بدون قسم'), value:m.minutes/60 };
+    })) + '</div>';
+
+  html += '<div class="card"><h2>فجائي مقابل وقائي — آخر ' + trend.length + ' شهر</h2>' + chartTrend(trend) + '</div>';
+
+  html += '<div class="card"><h2>الالتزام بخطة الصيانة شهرياً' + (pm ? ' (' + pm.year + ')' : '') + '</h2>' +
+    (pm ? chartPm(pm.months) : '<div class="empty">مفيش خطة صيانة مستوردة.</div>') + '</div>';
+
+  /* التحليل */
+  var same = topDown.length && topCount.length &&
+    topDown.slice(0,5).map(function(x){ return x.label; }).join('|') === topCount.map(function(x){ return x.label; }).join('|');
+  html += '<div class="card"><h2>أعلى 5 في التوقف مقابل أعلى 5 في التكرار</h2>' +
+    '<table><thead><tr><th>الأكثر توقفاً (ساعة)</th><th class="num">الأكثر تكراراً (مرة)</th></tr></thead><tbody>' +
+    Array.from({length: Math.max(topDown.slice(0,5).length, topCount.length)}).map(function(_, i){
+      var a = topDown[i], b = topCount[i];
+      return '<tr><td>' + (a ? esc(a.label) + ' — ' + fmtNum(a.minutes/60) : '') + '</td>' +
+             '<td class="num">' + (b ? esc(b.label) + ' — ' + b.sudden : '') + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<p class="hint">' + (same
+      ? 'القائمتين متطابقتين في الفترة دي: نفس الماكينات بتتوقف كتير وبتاخد وقت طويل.'
+      : 'القائمتين مختلفتين: فيه ماكينات بتتكرر أعطالها كتير لكن كل عطل قصير، وماكينات تانية أعطالها أقل بس بتوقف الخط وقت أطول. الاتنين محتاجين متابعة، لكن بأسباب مختلفة.') + '</p></div>';
+
+  html += '<div class="card"><h2>أعطال متكررة (3 فجائية أو أكتر)</h2>' +
+    (repeat.length
+      ? '<table><thead><tr><th>الماكينة</th><th class="num">مرات</th><th class="num">ساعة</th></tr></thead><tbody>' +
+        repeat.map(function(m){ return '<tr><td>' + esc(m.label) + '</td><td class="num">' + m.sudden + '</td><td class="num">' + fmtNum(m.minutes/60) + '</td></tr>'; }).join('') +
+        '</tbody></table>'
+      : '<div class="empty">مفيش ماكينة وصلت 3 أعطال فجائية في الفترة دي.</div>') + '</div>';
+
+  html += '<div class="card"><h2>تكلفة قطع الغيار</h2>' +
+    (costM.length ? '<table><thead><tr><th>الماكينة</th><th class="num">جنيه</th></tr></thead><tbody>' +
+      costM.slice(0, 8).map(function(c){ return '<tr><td>' + esc(c.label) + '</td><td class="num">' + fmtMoney(c.cents) + '</td></tr>'; }).join('') +
+      '</tbody></table>' : '<div class="empty">مفيش قطع مصروفة على أوامر الفترة.</div>') +
+    (costD.length ? '<p class="hint">بالقسم: ' + costD.map(function(c){ return esc(c.label) + ' ' + fmtMoney(c.cents); }).join(' · ') + '</p>' : '') +
+    '</div>';
+
+  html += '<div class="note" style="margin-bottom:12px">وصف العطل ناقص في أغلب السجلات القديمة، فأي ترتيب لـ«أكثر عطل متكرر» هو مؤشر للمتابعة مش سبب جذري. السبب الجذري بيحتاج وصف مكتوب لكل عطل من هنا ورايح.</div>';
+
+  $('kpiBody').innerHTML = html;
+  $('kpiBody').querySelectorAll('button[data-kpi]').forEach(function(b){
+    b.onclick = function(){
+      kpiState.showAll[b.dataset.kpi] = !kpiState.showAll[b.dataset.kpi];
+      renderKpi();
+    };
+  });
+}
+$('kpiPeriod').addEventListener('change', function(){ kpiState.period = this.value; renderKpi(); });
+$('scr-kpi').addEventListener('change', function(e){
+  var id = e.target && e.target.id;
+  if (id !== 'kpiWorkDays' && id !== 'kpiDayHours') return;
+  var v = Number(e.target.value) || 0;
+  Store.setSettings(id === 'kpiWorkDays' ? { workDays:v } : { dayHours:v });
+  renderKpi();
+  showToast('اتحفظت إعدادات الإحساب');
+});
+</script>
+
 <script>
 "use strict";
 /* ---------- الإعدادات ---------- */
@@ -847,7 +2085,7 @@ function renderSettings(){
   $('deptList').innerHTML = depts.map(function(dep){
     var n = d.machines.filter(function(m){ return m.deptId === dep.id; }).length;
     return '<div class="list-line" data-id="' + dep.id + '">' +
-      '<div><div class="nm">' + esc(dep.name) + '</div><div class="sub2">' + n + ' ماكينة</div></div>' +
+      '<div><div class="nm">' + esc(dep.name) + '</div><div class="sub2">' + (dep.code ? esc(dep.code) + ' · ' : '') + n + ' ماكينة</div></div>' +
       '<div style="display:flex;gap:6px">' +
         '<button class="btn btn-sm btn-ghost" data-act="ren">تعديل</button>' +
         '<button class="btn btn-sm btn-danger" data-act="del">حذف</button>' +
@@ -855,12 +2093,16 @@ function renderSettings(){
   }).join('') || '<div class="empty">مفيش أقسام.</div>';
 
   $('newMachineDept').innerHTML = depts.map(function(x){
-    return '<option value="' + x.id + '">' + esc(x.name) + '</option>';
+    return '<option value="' + x.id + '">' + esc(deptLabel(x)) + '</option>';
   }).join('');
 
   renderMachineList();
-  $('dbInfo').textContent = d.breakdowns.length + ' عطل · ' + d.machines.length + ' ماكينة · ' +
-    d.departments.length + ' قسم. آخر تحديث: ' + fmtDate(nowISO().slice(0,10));
+  $('newTechDept').innerHTML = depts.map(function(x){
+    return '<option value="' + x.id + '">' + esc(deptLabel(x)) + '</option>';
+  }).join('');
+  renderTechList();
+  $('dbInfo').textContent = d.orders.length + ' أمر شغل · ' + d.machines.length + ' ماكينة · ' +
+    d.departments.length + ' قسم · ' + d.parts.length + ' قطعة · ' + d.plan.length + ' ماكينة في خطة الصيانة. آخر تحديث: ' + fmtDate(nowISO().slice(0,10));
   $('roundRule').textContent = 'إجمالي كل قسم لوحده: الساعات والدقايق بتتجمع، وبعدها يتقرّب — من 20 لـ40 دقيقة = 0.5 ساعة، ' +
     'ومن 45 دقيقة لـ1:30 = ساعة، وأي إجمالي قريب من ساعة كاملة يتقرّب لساعة، وغير كده لأقرب نص ساعة. ' +
     'وأي مدة أقل من ربع ساعة بتتحسب نص ساعة. الإجمالي العام في التقرير هو مجموع أرقام الأقسام بعد التقريب.';
@@ -913,6 +2155,58 @@ $('btnAddDept').addEventListener('click', function(){
   if (!v){ showToast('اكتب اسم القسم'); return; }
   Store.addDept(v); $('newDept').value = ''; renderSettings(); showToast('اتضاف: ' + v);
 });
+/* ---------- الفنيين ---------- */
+function renderTechList(){
+  var q = ($('techSearch').value || '').trim().toLowerCase();
+  var list = Store.data().technicians.filter(function(t){
+    if (!q) return true;
+    return (t.code + ' ' + t.name + ' ' + t.phone).toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ar'); });
+  $('techList').innerHTML = list.length ? list.map(function(t){
+    return '<div class="list-line" data-id="' + t.id + '">' +
+      '<div><div class="nm">' + esc(t.name) + '</div>' +
+      '<div class="sub2">' + esc(t.code || 'بدون كود') + ' · ' + esc(t.deptId ? deptName(t.deptId) : (t.sect || 'بدون قسم')) +
+      (t.phone ? ' · ' + esc(t.phone) : '') + '</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn btn-sm btn-ghost" data-act="ren">تعديل</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="del">حذف</button>' +
+      '</div></div>';
+  }).join('') : '<div class="empty">' + (q ? 'مفيش نتيجة.' : 'مفيش فنيين مسجلين.') + '</div>';
+}
+$('techSearch').addEventListener('input', renderTechList);
+$('techList').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var id = btn.closest('.list-line').dataset.id;
+  var t = Store.techById(id);
+  if (!t) return;
+  if (btn.dataset.act === 'ren'){
+    var nm = prompt('اسم الفني:', t.name);
+    if (nm === null) return;
+    var ph = prompt('التليفون (سيبه فاضي لو مفيش):', t.phone || '');
+    if (ph === null) ph = t.phone || '';
+    Store.updateTech(id, { name: (nm || t.name).trim(), phone: ph.trim() });
+    renderTechList(); showToast('اتعدّل');
+  } else {
+    if (!confirm('تحذف الفني «' + t.name + '»؟ الأوامر القديمة هتفضل باسمه.')) return;
+    Store.removeTech(id); renderTechList(); showToast('اتحذف');
+  }
+});
+$('btnAddTech').addEventListener('click', function(){
+  var code = ($('newTechCode').value || '').trim();
+  var name = ($('newTechName').value || '').trim();
+  if (!code && !name){ showToast('اكتب كود أو اسم الفني'); return; }
+  var dup = Store.data().technicians.filter(function(t){
+    return (code && t.code === code) || (!code && t.name === name);
+  })[0];
+  if (dup){ showToast('الفني موجود بالفعل: ' + dup.name); return; }
+  Store.addTech({ code:code, name:name || code, deptId:$('newTechDept').value, phone:($('newTechPhone').value||'').trim() });
+  Store.linkTechnicians();
+  $('newTechCode').value = ''; $('newTechName').value = ''; $('newTechPhone').value = '';
+  renderTechList(); renderSettings(); showToast('اتضاف: ' + (name || code));
+});
+$('btnImportTechs').addEventListener('click', function(){ startImport('techs'); });
+
 $('btnAddMachine').addEventListener('click', function(){
   var code = ($('newCode').value || '').trim();
   var name = ($('newName').value || '').trim();
@@ -949,8 +2243,8 @@ $('restoreFile').addEventListener('change', function(){
       var res = Store.importJSON(String(reader.result));
       $('restoreFile').value = '';
       renderSettings(); renderHome(); renderList();
-      showToast('اتسترجع: ' + res.breakdowns + ' عطل، ' + res.machines + ' ماكينة');
-      alert('تم الاسترجاع.\nالأعطال: ' + res.breakdowns + '\nالماكينات: ' + res.machines + '\nالأقسام: ' + res.departments);
+      showToast('اتسترجع: ' + res.orders + ' أمر، ' + res.machines + ' ماكينة');
+      alert('تم الاسترجاع.\nأوامر الشغل: ' + res.orders + '\nالماكينات: ' + res.machines + '\nالأقسام: ' + res.departments);
     } catch (err){
       alert('الملف مش مقروء كنسخة احتياطية.\n' + err.message);
     }
@@ -961,10 +2255,9 @@ $('restoreFile').addEventListener('change', function(){
 <script>
 "use strict";
 /* ============================================================
-   استيراد الماكينات من شيت Master Data (.xlsx أو .csv)
-   بدون أي مكتبة خارجية: بنفك الـxlsx بنفسنا في المتصفح.
+   استيراد من ملف (ماكينات / قطع غيار) — بدون أي مكتبة خارجية
    ============================================================ */
-var IMP = { rows:null, headers:null, headerIdx:-1, map:null, fileName:'', pending:[] };
+var IMP = { kind:'machines', rows:null, headers:null, headerIdx:-1, map:null, fileName:'', pending:[], fields:[] };
 
 function norm(s){
   return String(s == null ? '' : s)
@@ -975,9 +2268,39 @@ function norm(s){
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim().toLowerCase();
 }
-var HEAD_CODE = ['كود المعدة','كود الماكينة','كود الماكينه','كود المعدات','كود الاصل','كود الأصل','الكود','كود','رقم الماكينة','رقم المعدة','كود الجهاز','machine code','code','asset code','equipment code'];
-var HEAD_NAME = ['اسم المعدة','اسم الماكينة','اسم الماكينه','اسم المعدات','اسم الجهاز','الاسم','اسم','وصف المعدة','الوصف','machine name','name','equipment name','description'];
-var HEAD_DEPT = ['القسم','القسم الاداري','القسم الادارى','الادارة','الإدارة','الاداره','قسم','المنطقة','department','dept','section','area'];
+var FIELD_SPECS = {
+  machines: [
+    { key:'code', label:'عمود كود الماكينة', heads:['كود المعدة','كود الماكينة','كود الماكينه','كود المعدات','كود الاصل','كود الأصل','الكود','كود','رقم الماكينة','رقم المعدة','كود الجهاز','machine code','code','asset code','equipment code'], test:/كود|code/ },
+    { key:'name', label:'عمود اسم الماكينة', heads:['اسم المعدة','اسم الماكينة','اسم الماكينه','اسم المعدات','اسم الجهاز','الاسم','اسم','وصف المعدة','الوصف','machine name','name','equipment name','description'], test:/اسم|name/ },
+    { key:'dept', label:'عمود القسم', heads:['القسم','القسم الاداري','القسم الادارى','الادارة','الإدارة','الاداره','قسم','المنطقة','department','dept','section','area'], test:/قسم|ادار|depart|section/ }
+  ],
+  parts: [
+    { key:'code', label:'عمود كود القطعة', heads:['كود القطعة','كود القطعه','كود قطعة الغيار','كود الصنف','كود','الكود','part code','code','item code','part no'], test:/كود|code/ },
+    { key:'name', label:'عمود الاسم', heads:['اسم القطعة','اسم القطعه','اسم الصنف','الاسم','اسم','الوصف','وصف القطعة','description','name','part name','item'], test:/اسم|وصف|name|desc|item/ },
+    { key:'unit', label:'عمود الوحدة', heads:['الوحدة','وحده','وحدة القياس','وحده القياس','unit','uom'], test:/وحده|وحدة|unit|uom/ },
+    { key:'price', label:'عمود سعر الوحدة', heads:['سعر الوحدة','سعر الوحده','سعر القطعة','السعر','سعر','unit price','price','cost'], test:/سعر|price|cost/ },
+    { key:'min', label:'عمود الحد الأدنى', heads:['الحد الادنى','الحد الأدنى','الحد الادني','حد الطلب','حد اعادة الطلب','min','minimum','min qty','reorder point','reorder'], test:/حد|min|reorder/, reject:/اقص|أقص|max/ },
+    { key:'balance', label:'عمود الرصيد الحالي', heads:['الرصيد الحالي','الرصيد','الكمية','الكميه','الكمية الموجودة','رصيد','balance','qty','quantity','stock','on hand','onhand'], test:/رصيد|كمي|qty|quantity|stock|balance|onhand/, reject:/اقص|أقص|max/ }
+  ],
+  departments: [
+    { key:'code', label:'عمود كود القسم', heads:['كود القسم','كود الادارة','كود الإدارة','كود','الكود','dept code','code'], test:/كود|code/ },
+    { key:'name', label:'عمود اسم القسم', heads:['اسم القسم','القسم','الادارة','الإدارة','الاسم','اسم','department','dept','section','name'], test:/اسم|قسم|ادار|depart|section|name/ },
+    { key:'factory', label:'عمود المصنع', heads:['المصنع','الموقع','القطعة','factory','site','plant'], test:/مصنع|موقع|قطعه|factory|plant/ },
+    { key:'place', label:'عمود المكان', heads:['المكان','المبنى','الدور','مكان','building','floor','place','location'], test:/مكان|مبنى|دور|building|place|location/ }
+  ],
+  techs: [
+    { key:'code', label:'عمود كود الفني', heads:['كود الفني','كود الفنى','كود الموظف','الكود','كود','code','tech code','employee code'], test:/كود|code/ },
+    { key:'name', label:'عمود اسم الفني', heads:['اسم الفني','اسم الفنى','اسم الموظف','الاسم','اسم','name','technician'], test:/اسم|name/ },
+    { key:'dept', label:'عمود القسم', heads:['القسم','الادارة','الإدارة','الاداره','الورشة','department','dept','section'], test:/قسم|ادار|depart|section/ },
+    { key:'phone', label:'عمود التليفون', heads:['التليفون','الهاتف','الموبايل','تليفون','رقم التليفون','phone','mobile','tel'], test:/تليفون|هاتف|موبايل|phone|mobile|tel/ }
+  ]
+};
+var PREVIEW_COLS = {
+  machines: [{ k:'code', t:'الكود' }, { k:'name', t:'الاسم' }, { k:'dept', t:'القسم' }],
+  parts: [{ k:'code', t:'الكود' }, { k:'name', t:'الاسم' }, { k:'price', t:'السعر' }, { k:'balance', t:'الرصيد' }],
+  techs: [{ k:'code', t:'الكود' }, { k:'name', t:'الاسم' }, { k:'dept', t:'القسم' }],
+  departments: [{ k:'code', t:'الكود' }, { k:'name', t:'الاسم' }, { k:'factory', t:'المصنع' }]
+};
 
 function colIndex(letters){
   var n = 0;
@@ -995,8 +2318,6 @@ function fillRow(arr, len){
   for (var i = 0; i < len; i++) out[i] = arr[i] == null ? '' : String(arr[i]);
   return out;
 }
-
-/* ---------- قراءة CSV ---------- */
 function parseCsv(text){
   text = String(text).replace(/^\ufeff/, '');
   var firstLine = text.split(/\r?\n/).filter(function(l){ return l.trim(); })[0] || '';
@@ -1005,14 +2326,12 @@ function parseCsv(text){
                 ['\t', (firstLine.match(/\t/g) || []).length]];
   counts.sort(function(a, b){ return b[1] - a[1]; });
   var delim = counts[0][1] > 0 ? counts[0][0] : ',';
-
   var rows = [], row = [], cell = '', inQ = false;
   for (var i = 0; i < text.length; i++){
     var ch = text[i];
     if (inQ){
       if (ch === '"'){
-        if (text[i + 1] === '"'){ cell += '"'; i++; }
-        else inQ = false;
+        if (text[i + 1] === '"'){ cell += '"'; i++; } else inQ = false;
       } else cell += ch;
     } else if (ch === '"'){ inQ = true; }
     else if (ch === delim){ row.push(cell); cell = ''; }
@@ -1023,8 +2342,6 @@ function parseCsv(text){
   if (cell.length || row.length){ row.push(cell); rows.push(row); }
   return rows;
 }
-
-/* ---------- فك ضغط ZIP (xlsx) ---------- */
 function zipFindEOCD(dv, len){
   var min = Math.max(0, len - 66000);
   for (var i = len - 22; i >= min; i--){
@@ -1033,9 +2350,7 @@ function zipFindEOCD(dv, len){
   return -1;
 }
 async function inflateRawBytes(bytes){
-  if (typeof DecompressionStream === 'undefined'){
-    throw new Error('NODEFLATE');
-  }
+  if (typeof DecompressionStream === 'undefined') throw new Error('NODEFLATE');
   var ds;
   try { ds = new DecompressionStream('deflate-raw'); }
   catch (e){ throw new Error('NODEFLATE'); }
@@ -1061,7 +2376,6 @@ async function unzipAll(buffer){
     var localOff = dv.getUint32(p + 42, true);
     var name = new TextDecoder('utf-8').decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extraLen + commentLen;
-
     var lnLen = dv.getUint16(localOff + 26, true);
     var leLen = dv.getUint16(localOff + 28, true);
     var dataStart = localOff + 30 + lnLen + leLen;
@@ -1071,11 +2385,25 @@ async function unzipAll(buffer){
   }
   return out;
 }
-
-/* ---------- قراءة XML الشيت ---------- */
+function parseXml(text){
+  var doc = null;
+  try { doc = new DOMParser().parseFromString(text, 'application/xml'); } catch (e){ doc = null; }
+  if (doc && !doc.getElementsByTagNameNS('*', 'parsererror').length) return doc;
+  var fixed = text;
+  if (fixed.indexOf('xmlns:r=') < 0 && /\sr:[a-zA-Z]+=/.test(fixed)){
+    fixed = fixed.replace(/<([a-zA-Z0-9]+)(\s|>)/, '<$1 xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"$2');
+  }
+  try { doc = new DOMParser().parseFromString(fixed, 'application/xml'); } catch (e){ doc = null; }
+  if (doc && !doc.getElementsByTagNameNS('*', 'parsererror').length) return doc;
+  var stripped = fixed
+    .replace(/(<\/?)[a-zA-Z0-9._-]+:/g, '$1')
+    .replace(/\s[a-zA-Z0-9._-]+:([a-zA-Z0-9._-]+)=/g, ' $1=');
+  try { doc = new DOMParser().parseFromString(stripped, 'application/xml'); } catch (e){ doc = null; }
+  return doc;
+}
 function parseSharedStrings(xml){
   if (!xml) return [];
-  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var doc = parseXml(xml);
   var sis = doc.getElementsByTagNameNS('*', 'si');
   var out = [];
   for (var i = 0; i < sis.length; i++){
@@ -1100,7 +2428,7 @@ function cellText(c, shared){
   return vv ? vv.textContent : '';
 }
 function parseSheetXml(xml, shared){
-  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var doc = parseXml(xml);
   var rows = doc.getElementsByTagNameNS('*', 'row');
   var out = [];
   for (var i = 0; i < rows.length; i++){
@@ -1111,121 +2439,188 @@ function parseSheetXml(xml, shared){
       var ref = c.getAttribute('r') || '';
       var letters = ref.replace(/[0-9]/g, '');
       var idx = letters ? colIndex(letters) : arr.length;
-      var val = cellText(c, shared);
-      arr[idx] = String(val == null ? '' : val).trim();
+      arr[idx] = String(cellText(c, shared) == null ? '' : cellText(c, shared)).trim();
     }
     out.push(arr);
+  }
+  return out;
+}
+async function parseWorkbook(buffer){
+  var files = await unzipAll(buffer);
+  var dec = new TextDecoder('utf-8');
+  var out = { names: [], sheets: {} };
+  var shared = files['xl/sharedStrings.xml'] ? parseSharedStrings(dec.decode(files['xl/sharedStrings.xml'])) : [];
+  var rels = {};
+  if (files['xl/_rels/workbook.xml.rels']){
+    var rd = parseXml(dec.decode(files['xl/_rels/workbook.xml.rels']));
+    if (rd){
+      var rs = rd.getElementsByTagNameNS('*', 'Relationship');
+      for (var i = 0; i < rs.length; i++) rels[rs[i].getAttribute('Id')] = rs[i].getAttribute('Target');
+    }
+  }
+  var wbDoc = files['xl/workbook.xml'] ? parseXml(dec.decode(files['xl/workbook.xml'])) : null;
+  var sheets = wbDoc ? wbDoc.getElementsByTagNameNS('*', 'sheet') : [];
+  for (var j = 0; j < sheets.length; j++){
+    var nm = sheets[j].getAttribute('name');
+    var rid = sheets[j].getAttribute('r:id') || sheets[j].getAttribute('id');
+    var target = rels[rid];
+    if (!target) continue;
+    var path = String(target).replace(/^\//, '');
+    if (path.indexOf('xl/') !== 0) path = 'xl/' + path;
+    if (!files[path]) continue;
+    out.names.push(nm);
+    out.sheets[nm] = parseSheetXml(dec.decode(files[path]), shared);
   }
   return out;
 }
 async function parseXlsx(buffer){
   var files = await unzipAll(buffer);
   var dec = new TextDecoder('utf-8');
-  var sheetName = Object.keys(files).filter(function(n){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
+  var sheetPath = Object.keys(files).filter(function(n){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
     .sort(function(a, b){ return a.localeCompare(b, 'en', { numeric:true }); })[0];
-  if (!sheetName) throw new Error('NOSHEET');
+  if (!sheetPath) throw new Error('NOSHEET');
   var shared = files['xl/sharedStrings.xml'] ? parseSharedStrings(dec.decode(files['xl/sharedStrings.xml'])) : [];
-  return parseSheetXml(dec.decode(files[sheetName]), shared);
+  var rows = parseSheetXml(dec.decode(files[sheetPath]), shared);
+  var title = '';
+  if (files['xl/workbook.xml']){
+    try {
+      var wbDoc = parseXml(dec.decode(files['xl/workbook.xml']));
+      var sh = wbDoc.getElementsByTagNameNS('*', 'sheet')[0];
+      if (sh) title = sh.getAttribute('name') || '';
+    } catch (e) {}
+  }
+  rows.sheetName = title;
+  return rows;
 }
-
-/* ---------- كشف الهيدر ---------- */
-function detectHeader(rows){
+function detectHeader(rows, fields){
   var best = { score:-1, idx:-1, map:null };
   var limit = Math.min(rows.length, 20);
   for (var i = 0; i < limit; i++){
-    var r = rows[i] || [];
-    var map = { code:-1, name:-1, dept:-1 }, score = 0;
-    for (var j = 0; j < r.length; j++){
-      var n = norm(r[j]);
-      if (!n) continue;
-      if (map.code < 0 && HEAD_CODE.indexOf(n) >= 0){ map.code = j; score += 3; continue; }
-      if (map.name < 0 && HEAD_NAME.indexOf(n) >= 0){ map.name = j; score += 2; continue; }
-      if (map.dept < 0 && HEAD_DEPT.indexOf(n) >= 0){ map.dept = j; score += 2; continue; }
-      if (map.code < 0 && /كود|code/.test(n)){ map.code = j; score += 2; continue; }
-      if (map.name < 0 && /اسم|name/.test(n)){ map.name = j; score += 1; continue; }
-      if (map.dept < 0 && /قسم|ادار|depart|section/.test(n)){ map.dept = j; score += 1; continue; }
-    }
+    var r = rows[i] || [], map = {}, used = {}, score = 0;
+    fields.forEach(function(f){
+      for (var j = 0; j < r.length; j++){
+        if (used[j]) continue;
+        var n = norm(r[j]);
+        if (!n) continue;
+        var hit = false, h;
+        for (h = 0; h < f.heads.length; h++){ if (norm(f.heads[h]) === n){ hit = true; break; } }
+        if (!hit && f.test.test(n) && !(f.reject && f.reject.test(n))) hit = true;
+        if (hit){ map[f.key] = j; used[j] = true; score += (f.key === 'code' ? 3 : 2); break; }
+      }
+    });
+    if (map.code == null) score -= 2;
     if (score > best.score) best = { score:score, idx:i, map:map };
   }
   return best;
 }
 
-/* ---------- مطابقة الأقسام ---------- */
+/* ---------- أرقام بجزء من مية (قروش / من مية) ---------- */
+function parseCents(v){
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return null;
+  s = s.replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+       .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+  var neg = /^\s*-/.test(s) || /^\(.*\)$/.test(s);
+  s = s.replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  if (s.indexOf(',') >= 0 && s.indexOf('.') < 0){
+    if (/,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else s = s.replace(/,/g, '');
+  var n = parseFloat(s);
+  if (!isFinite(n)) return null;
+  var cents = Math.round(Math.abs(n) * 100);
+  return neg ? -cents : cents;
+}
+function fmtMoney(cents){
+  var v = Number(cents || 0) / 100;
+  return v.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+/* ---------- مطابقة أقسام الماكينات ---------- */
 var DEPT_ALIASES = {
-  'الحياكه': ['الحياكه','حياكه','قسم الحياكه','sewing'],
+  'الحياكه': ['الحياكه','حياكه','قسم الحياكه','حياكه البطانيه','حياكة البطانية','sewing'],
   'السباكه': ['السباكه','سباكه','plumbing'],
   'الكرد': ['الكرد','كرد','مصنع الكرد','carding'],
   'المقصات': ['المقصات','مقصات','القص','cutters'],
   'النسيج الدائري': ['النسيج الدائري','نسيج دائري','دائري','التريكو','circular'],
-  'المطبعه': ['المطبعه','مطبعه','الطباعه','printing'],
-  'التجهيز': ['التجهيز','تجهيز','finishing'],
+  'المطبعه': ['المطبعه','مطبعه','الطباعه','الطباعة والرام','الطباعه والرام','printing'],
+  'التجهيز': ['التجهيز','تجهيز','التجهيز والبولش','finishing'],
   'الراشل': ['الراشل','راشل','راشيل','raschel']
 };
 function normDept(s){ return norm(s).replace(/^قسم /, ''); }
-/* مطابقة بالاسم بالظبط أو بالمرادفات فقط — مفيش مطابقة بالاحتواء
-   عشان «النسيج» مايتحولش غلط لـ«النسيج الدائري»، وأي اسم مش معروف يظهر للمستخدم. */
 function matchDept(rawName){
   var n = normDept(rawName);
   if (!n) return null;
-  var depts = Store.data().departments;
-  var i;
-  for (i = 0; i < depts.length; i++){
-    if (normDept(depts[i].name) === n) return depts[i].id;
-  }
+  var depts = Store.data().departments, i;
+  for (i = 0; i < depts.length; i++){ if (normDept(depts[i].name) === n) return depts[i].id; }
   for (var key in DEPT_ALIASES){
     if (!Object.prototype.hasOwnProperty.call(DEPT_ALIASES, key)) continue;
-    var names = DEPT_ALIASES[key].map(normDept);
-    if (names.indexOf(n) >= 0){
+    if (DEPT_ALIASES[key].map(normDept).indexOf(n) >= 0){
       for (i = 0; i < depts.length; i++){ if (normDept(depts[i].name) === normDept(key)) return depts[i].id; }
     }
   }
   return null;
 }
 
-/* ---------- واجهة الاستيراد ---------- */
-$('btnImportMachines').addEventListener('click', function(){ $('importFile').click(); });
+/* ---------- تشغيل الاستيراد ---------- */
+function startImport(kind){
+  IMP.kind = kind;
+  IMP.fields = FIELD_SPECS[kind];
+  var inputId = kind === 'parts' ? 'importFileParts' : (kind === 'techs' ? 'importFileTechs' : (kind === 'lifecard' ? 'importFileLife' : (kind === 'departments' ? 'importFileDepts' : 'importFile')));
+  $(inputId).click();
+}
+$('btnImportMachines').addEventListener('click', function(){ startImport('machines'); });
+$('btnImportTechs').addEventListener('click', function(){ startImport('techs'); });
+$('btnImportParts').addEventListener('click', function(){ startImport('parts'); });
+$('btnImportDepts').addEventListener('click', function(){ startImport('departments'); });
 
-$('importFile').addEventListener('change', async function(){
-  var file = this.files && this.files[0];
-  if (!file) return;
-  var fname = file.name || '';
-  try {
-    var rows;
-    var head = await file.slice(0, 4).arrayBuffer();
-    var sig = new Uint8Array(head);
-    var isZip = sig[0] === 0x50 && sig[1] === 0x4B;
-    if (isZip || /\.xlsx$/i.test(fname)) rows = await parseXlsx(await file.arrayBuffer());
-    else rows = parseCsv(await file.text());
+function wireImportInput(id, kind){
+  $(id).addEventListener('change', async function(){
+    IMP.kind = kind;
+    IMP.fields = FIELD_SPECS[kind];
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var fname = file.name || '';
+    try {
+      var rows, head = await file.slice(0, 4).arrayBuffer(), sig = new Uint8Array(head);
+      var isZip = sig[0] === 0x50 && sig[1] === 0x4B;
+      if (isZip || /\.xlsx$/i.test(fname)) rows = await parseXlsx(await file.arrayBuffer());
+      else rows = parseCsv(await file.text());
 
-    rows = rows.filter(function(r){ return r && r.some(function(c){ return String(c || '').trim() !== ''; }); });
-    if (!rows.length) throw new Error('EMPTY');
+      rows = rows.filter(function(r){ return r && r.some(function(c){ return String(c || '').trim() !== ''; }); });
+      if (!rows.length) throw new Error('EMPTY');
+      var width = rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+      rows = rows.map(function(r){ return fillRow(r, width); });
 
-    var width = rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
-    rows = rows.map(function(r){ return fillRow(r, width); });
+      var det = detectHeader(rows, IMP.fields);
+      if (det.idx < 0 || det.map.code == null) throw new Error('NOHEADER');
 
-    var det = detectHeader(rows);
-    if (det.idx < 0 || det.map.code < 0) throw new Error('NOHEADER');
-
-    IMP.rows = rows;
-    IMP.headerIdx = det.idx;
-    IMP.headers = rows[det.idx];
-    IMP.map = det.map;
-    IMP.fileName = fname;
-    IMP.pending = [];
-    renderImportSheet();
-  } catch (e){
-    var msg = 'مش قادر أقرا الملف ده.';
-    if (e.message === 'NODEFLATE') msg = 'المتصفح ده مش قادر يفتح ملفات Excel مباشرة. افتح الشيت في Excel واعمله Save As بصيغة CSV، وارفع الـCSV.';
-    else if (e.message === 'BADZIP' || e.message === 'NOSHEET') msg = 'الملف ده مش ملف Excel صالح. لو الشيت قديم، اعمله Save As بصيغة CSV.';
-    else if (e.message === 'EMPTY') msg = 'الملف فاضي — مفيش صفوف فيها بيانات.';
-    else if (e.message === 'NOHEADER') msg = 'مش لاقي صف عناوين فيه عمود كود. اتأكد إن الشيت فيه عمود «كود المعدة» أو «كود الماكينة».';
-    openSheet('<h3>استيراد ماكينات</h3><div class="note">' + esc(msg) + '</div>' +
-      '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impClose">إغلاق</button>');
-    $('impClose').onclick = closeSheet;
-  } finally {
-    this.value = '';
-  }
-});
+      IMP.rows = rows;
+      IMP.headerIdx = det.idx;
+      IMP.headers = rows[det.idx];
+      IMP.map = det.map;
+      IMP.fileName = fname;
+      IMP.pending = [];
+      renderImportSheet();
+    } catch (e){
+      var msg = 'مش قادر أقرا الملف ده.';
+      if (e.message === 'NODEFLATE') msg = 'المتصفح ده مش قادر يفتح ملفات Excel مباشرة. افتح الشيت في Excel واعمله Save As بصيغة CSV، وارفع الـCSV.';
+      else if (e.message === 'BADZIP' || e.message === 'NOSHEET') msg = 'الملف ده مش ملف Excel صالح. لو الشيت قديم، اعمله Save As بصيغة CSV.';
+      else if (e.message === 'EMPTY') msg = 'الملف فاضي — مفيش صفوف فيها بيانات.';
+      else if (e.message === 'NOHEADER') msg = 'مش لاقي صف عناوين فيه عمود كود. اتأكد إن الشيت فيه عمود «كود» واضح.';
+      openSheet('<h3>استيراد من ملف</h3><div class="note">' + esc(msg) + '</div>' +
+        '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impClose">إغلاق</button>');
+      $('impClose').onclick = closeSheet;
+    } finally {
+      this.value = '';
+    }
+  });
+}
+wireImportInput('importFile', 'machines');
+wireImportInput('importFileParts', 'parts');
+wireImportInput('importFileTechs', 'techs');
+wireImportInput('importFileDepts', 'departments');
 
 function impDataRows(){
   return IMP.rows.slice(IMP.headerIdx + 1).filter(function(r){
@@ -1234,32 +2629,40 @@ function impDataRows(){
 }
 function renderImportSheet(){
   var rows = impDataRows();
-  var opts = IMP.headers.map(function(txt, j){
-    var label = colName(j) + (String(txt || '').trim() ? ' — ' + esc(String(txt).trim()) : '');
-    return function(sel){ return '<option value="' + j + '"' + (sel === j ? ' selected' : '') + '>' + label + '</option>'; };
-  });
-  function sel(key, label){
-    var cur = IMP.map[key];
-    var html = '<label style="margin-top:10px">' + label + '</label><select data-map="' + key + '">' +
+  var title = IMP.kind === 'parts' ? 'استيراد قطع الغيار'
+            : IMP.kind === 'techs' ? 'استيراد فنيين'
+            : IMP.kind === 'departments' ? 'استيراد أقسام'
+            : IMP.kind === 'lifecard' ? 'استيراد كارتة الحياة'
+            : 'استيراد ماكينات';
+  var selHtml = IMP.fields.map(function(f){
+    var cur = IMP.map[f.key];
+    var html = '<label style="margin-top:10px">' + f.label + '</label><select data-map="' + f.key + '">' +
       '<option value="-1">— مش موجود —</option>';
-    opts.forEach(function(f){ html += f(cur); });
+    IMP.headers.forEach(function(txt, j){
+      var label = colName(j) + (String(txt || '').trim() ? ' — ' + esc(String(txt).trim()) : '');
+      html += '<option value="' + j + '"' + (cur === j ? ' selected' : '') + '>' + label + '</option>';
+    });
     return html + '</select>';
-  }
-  var preview = rows.slice(0, 5).map(function(r){
-    var c = IMP.map.code >= 0 ? (r[IMP.map.code] || '') : '';
-    var n = IMP.map.name >= 0 ? (r[IMP.map.name] || '') : '';
-    var dp = IMP.map.dept >= 0 ? (r[IMP.map.dept] || '') : '';
-    return '<tr><td>' + esc(c) + '</td><td>' + esc(n) + '</td><td>' + esc(dp) + '</td></tr>';
+  }).join('');
+
+  var cols = PREVIEW_COLS[IMP.kind];
+  var head = cols.map(function(c){ return '<th>' + c.t + '</th>'; }).join('');
+  var body = rows.slice(0, 5).map(function(r){
+    return '<tr>' + cols.map(function(c){
+      var j = IMP.map[c.k];
+      var v = (j != null && j >= 0) ? (r[j] || '') : '';
+      return '<td>' + esc(v) + '</td>';
+    }).join('') + '</tr>';
   }).join('');
 
   openSheet(
-    '<h3>استيراد ماكينات</h3>' +
+    '<h3>' + title + '</h3>' +
     '<div class="kv"><span>الملف</span><span>' + esc(IMP.fileName) + '</span></div>' +
     '<div class="kv"><span>صفوف البيانات</span><span>' + rows.length + ' صف</span></div>' +
     '<p class="hint">العناوين اتقرأت من صف رقم ' + (IMP.headerIdx + 1) + '. لو الأعمدة مش مظبوطة، غيّرها من هنا.</p>' +
-    sel('code', 'عمود كود الماكينة') + sel('name', 'عمود اسم الماكينة') + sel('dept', 'عمود القسم') +
+    selHtml +
     '<p class="hint" style="margin-top:14px">معاينة أول 5 صفوف:</p>' +
-    '<table><thead><tr><th>الكود</th><th>الاسم</th><th>القسم</th></tr></thead><tbody>' + preview + '</tbody></table>' +
+    '<table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>' +
     '<div class="row actions" style="margin-top:16px">' +
       '<button class="btn btn-ghost" id="impCancel">إلغاء</button>' +
       '<button class="btn btn-primary" id="impGo">استيراد ' + rows.length + ' صف</button>' +
@@ -1268,69 +2671,197 @@ function renderImportSheet(){
   $('impCancel').onclick = closeSheet;
   $('impGo').onclick = doImport;
 }
-
-function doImport(){
-  var map = { code:-1, name:-1, dept:-1 };
+function readMap(){
+  var map = {};
   $('sheet').querySelectorAll('select[data-map]').forEach(function(s){ map[s.dataset.map] = parseInt(s.value, 10); });
-  if (map.code < 0){ showToast('اختار عمود الكود الأول'); return; }
-
+  return map;
+}
+function doImport(){
+  var map = readMap();
+  if (!(map.code >= 0)){ showToast('اختار عمود الكود الأول'); return; }
   var rows = impDataRows();
-  var db = Store.data();
-  var existing = {};
-  db.machines.forEach(function(m){ existing[norm(m.code)] = m; });
-  var seen = {};
-  var added = 0, updated = 0, noCode = 0, dupFile = 0;
-  var unknown = {};    /* اسم القسم → عدد الماكينات */
-  IMP.pending = [];
+  try {
+  var res = (IMP.kind === 'parts') ? applyParts(rows, map)
+          : (IMP.kind === 'techs') ? applyTechs(rows, map)
+          : (IMP.kind === 'departments') ? applyDepts(rows, map)
+          : (IMP.kind === 'lifecard') ? applyLifeCard(rows, map)
+          : applyMachines(rows, map);
+  renderImportResult(res);
+  } catch (err){
+    alert('الاستيراد وقف: ' + (err && err.message ? err.message : err));
+  }
+}
 
+function applyMachines(rows, map){
+  var db = Store.data(), existing = {}, seen = {};
+  db.machines.forEach(function(m){ existing[norm(m.code)] = m; });
+  var res = { kind:'machines', total:rows.length, added:0, updated:0, reasons:[], unknown:{} };
   rows.forEach(function(r){
     var code = String(r[map.code] == null ? '' : r[map.code]).trim();
     var name = map.name >= 0 ? String(r[map.name] == null ? '' : r[map.name]).trim() : '';
     var deptRaw = map.dept >= 0 ? String(r[map.dept] == null ? '' : r[map.dept]).trim() : '';
-    if (!code){ noCode++; return; }
+    if (!code){ res.reasons.push('من غير كود'); return; }
     var key = norm(code);
-    if (seen[key]){ dupFile++; return; }
+    if (seen[key]){ res.reasons.push('مكرر في الملف'); return; }
     seen[key] = true;
-
     var deptId = '';
     if (deptRaw){
       deptId = matchDept(deptRaw) || '';
-      if (!deptId){
-        unknown[deptRaw] = (unknown[deptRaw] || 0) + 1;
-      }
-    } else {
-      unknown['(بدون قسم)'] = (unknown['(بدون قسم)'] || 0) + 1;
-    }
+      if (!deptId) res.unknown[deptRaw] = (res.unknown[deptRaw] || 0) + 1;
+    } else res.unknown['(بدون قسم)'] = (res.unknown['(بدون قسم)'] || 0) + 1;
 
     var ex = existing[key];
     if (ex){
-      var patch = {};
-      if (name) patch.name = name;
-      if (deptId) patch.deptId = deptId;
-      Object.keys(patch).forEach(function(k){ ex[k] = patch[k]; });
-      ex.updatedAt = nowISO();
-      updated++;
+      if (name) ex.name = name;
+      if (deptId) ex.deptId = deptId;
+      ex.updatedAt = nowISO(); res.updated++;
       if (!deptId && deptRaw) IMP.pending.push({ machineId:ex.id, dept:deptRaw });
     } else {
       var rec = { id:uuid(), code:code, name:name || code, deptId:deptId, updatedAt:nowISO() };
-      db.machines.push(rec);
-      existing[key] = rec;
-      added++;
+      db.machines.push(rec); existing[key] = rec; res.added++;
       if (!deptId && deptRaw) IMP.pending.push({ machineId:rec.id, dept:deptRaw });
     }
   });
-  db.updatedAt = nowISO();
-  Store.save();
-  renderImportResult({ added:added, updated:updated, noCode:noCode, dupFile:dupFile, unknown:unknown, total:rows.length });
+  db.updatedAt = nowISO(); Store.save();
+  return res;
 }
 
+function applyParts(rows, map){
+  var db = Store.data(), existing = {}, seen = {};
+  db.parts.forEach(function(p){ existing[norm(p.code)] = p; });
+  var res = { kind:'parts', total:rows.length, added:0, updated:0, reasons:[], unknown:{},
+              coverage:{ name:0, unit:0, price:0, min:0, balance:0 } };
+  rows.forEach(function(r){
+    var code = String(r[map.code] == null ? '' : r[map.code]).trim();
+    if (!code){ res.reasons.push('من غير كود'); return; }
+    var key = norm(code);
+    if (seen[key]){ res.reasons.push('مكرر في الملف'); return; }
+    seen[key] = true;
+
+    var name = map.name >= 0 ? String(r[map.name] == null ? '' : r[map.name]).trim() : '';
+    var unit = map.unit >= 0 ? String(r[map.unit] == null ? '' : r[map.unit]).trim() : '';
+    var price = map.price >= 0 ? parseCents(r[map.price]) : null;
+    var min = map.min >= 0 ? parseCents(r[map.min]) : null;
+    var bal = map.balance >= 0 ? parseCents(r[map.balance]) : null;
+    if (name) res.coverage.name++;
+    if (unit) res.coverage.unit++;
+    if (price != null) res.coverage.price++;
+    if (min != null) res.coverage.min++;
+    if (bal != null) res.coverage.balance++;
+
+    var ex = existing[key];
+    if (ex){
+      if (name) ex.name = name;
+      if (unit) ex.unit = unit;
+      if (price != null) ex.price = price;
+      if (min != null) ex.min = min;
+      if (bal != null) ex.balance = bal;
+      ex.updatedAt = nowISO(); res.updated++;
+    } else {
+      var rec = { id:uuid(), code:code, name:name || code, unit:unit,
+        price:price == null ? 0 : price, min:min == null ? 0 : min,
+        balance:bal == null ? 0 : bal, updatedAt:nowISO() };
+      db.parts.push(rec); existing[key] = rec; res.added++;
+    }
+  });
+  db.updatedAt = nowISO(); Store.save();
+  return res;
+}
+
+function applyDepts(rows, map){
+  var db = Store.data(), existing = {}, seen = {};
+  db.departments.forEach(function(x){ if (x.code) existing['c:' + norm(x.code)] = x; });
+  db.departments.forEach(function(x){ if (!existing['n:' + norm(x.name)]) existing['n:' + norm(x.name)] = x; });
+  var res = { kind:'departments', total:rows.length, added:0, updated:0, reasons:[], unknown:{}, renamed:[] };
+  rows.forEach(function(r){
+    var code = map.code >= 0 ? String(r[map.code] == null ? '' : r[map.code]).trim() : '';
+    var name = map.name >= 0 ? String(r[map.name] == null ? '' : r[map.name]).trim() : '';
+    var factory = map.factory >= 0 ? String(r[map.factory] == null ? '' : r[map.factory]).trim() : '';
+    if (!code && !name){ res.reasons.push('من غير كود واسم'); return; }
+    if (seen[norm(code || name)]){ res.reasons.push('مكرر في الملف'); return; }
+    seen[norm(code || name)] = true;
+
+    var hit = code ? existing['c:' + norm(code)] : null;
+    if (!hit && name){
+      var byName = existing['n:' + norm(name)];
+      if (byName && (!byName.code || !code || byName.code === code)) hit = byName;
+    }
+    if (hit){
+      if (name && hit.name !== name) hit.name = name;
+      if (code && !hit.code) hit.code = code;
+      hit.updatedAt = nowISO(); res.updated++;
+      existing['c:' + norm(hit.code || code)] = hit;
+      return;
+    }
+    var finalName = name || code;
+    if (name && db.departments.some(function(x){ return norm(x.name) === norm(name); })){
+      finalName = name + (factory ? ' (' + factory + ')' : ' (' + code + ')');
+      res.renamed.push(finalName);
+    }
+    var rec = { id:uuid(), name:finalName, code:code, order:db.departments.length, updatedAt:nowISO() };
+    db.departments.push(rec);
+    existing['c:' + norm(code || finalName)] = rec;
+    existing['n:' + norm(finalName)] = rec;
+    res.added++;
+  });
+  db.updatedAt = nowISO(); Store.save();
+  res.missing = db.departments.filter(function(x){
+    return !seen[norm(x.code || x.name)] && !rows.some(function(r){
+      var c = map.code >= 0 ? norm(String(r[map.code] == null ? '' : r[map.code]).trim()) : '';
+      var n = map.name >= 0 ? norm(String(r[map.name] == null ? '' : r[map.name]).trim()) : '';
+      return (c && c === norm(x.code)) || (n && n === norm(x.name));
+    });
+  }).map(function(x){ return x.name; });
+  return res;
+}
+
+function applyTechs(rows, map){
+  var db = Store.data(), existing = {}, seen = {};
+  db.technicians.forEach(function(t){ existing[norm(t.code) || ('name:' + norm(t.name))] = t; });
+  var res = { kind:'techs', total:rows.length, added:0, updated:0, reasons:[], unknown:{} };
+  rows.forEach(function(r){
+    var code = map.code >= 0 ? String(r[map.code] == null ? '' : r[map.code]).trim() : '';
+    var name = map.name >= 0 ? String(r[map.name] == null ? '' : r[map.name]).trim() : '';
+    var deptRaw = map.dept >= 0 ? String(r[map.dept] == null ? '' : r[map.dept]).trim() : '';
+    var phone = map.phone >= 0 ? String(r[map.phone] == null ? '' : r[map.phone]).trim() : '';
+    if (!code && !name){ res.reasons.push('من غير كود واسم'); return; }
+    var key = code ? norm(code) : ('name:' + norm(name));
+    if (seen[key]){ res.reasons.push('مكرر في الملف'); return; }
+    seen[key] = true;
+    var deptId = '', sect = '';
+    if (deptRaw){
+      deptId = matchDept(deptRaw) || '';
+      if (!deptId) sect = deptRaw;
+    }
+    var ex = existing[key];
+    if (ex){
+      if (name) ex.name = name;
+      if (deptId) ex.deptId = deptId;
+      if (sect) ex.sect = sect;
+      if (phone) ex.phone = phone;
+      ex.updatedAt = nowISO(); res.updated++;
+    } else {
+      var rec = { id:uuid(), code:code, name:name || code, deptId:deptId, sect:sect, phone:phone, updatedAt:nowISO() };
+      db.technicians.push(rec); existing[key] = rec; res.added++;
+    }
+  });
+  db.updatedAt = nowISO(); Store.save();
+  res.linked = Store.linkTechnicians();
+  return res;
+}
+
+function fmtInt(n){ return Number(n || 0).toLocaleString('en-US'); }
+
 function renderImportResult(res){
-  var skipped = res.noCode + res.dupFile;
-  var unknownKeys = Object.keys(res.unknown);
+  var counts = {};
+  res.reasons.forEach(function(x){ counts[x] = (counts[x] || 0) + 1; });
+  var skipped = res.reasons.length;
+  var unknownKeys = Object.keys(res.unknown || {});
   var unknownHtml = '';
-  if (unknownKeys.length){
+  var unknownReal = unknownKeys.filter(function(k){ return k !== '(بدون قسم)'; });
+  if (unknownReal.length && res.kind !== 'lifecard'){
     unknownHtml = '<p class="hint" style="margin-top:14px">أقسام مش موجودة في التطبيق، ماكيناتها اتضافت من غير قسم:</p>' +
-      '<div>' + unknownKeys.map(function(k){
+      '<div>' + unknownReal.map(function(k){
         return '<div class="list-line"><div><div class="nm">' + esc(k) + '</div>' +
           '<div class="sub2">' + res.unknown[k] + ' ماكينة</div></div></div>';
       }).join('') + '</div>' +
@@ -1341,30 +2872,1222 @@ function renderImportResult(res){
     '<div class="kv"><span>اتضاف جديد</span><span>' + res.added + '</span></div>' +
     '<div class="kv"><span>اتحدّث (كود موجود)</span><span>' + res.updated + '</span></div>' +
     '<div class="kv"><span>اتخطى</span><span>' + skipped + '</span></div>' +
-    (res.noCode ? '<div class="kv"><span>— من غير كود</span><span>' + res.noCode + '</span></div>' : '') +
-    (res.dupFile ? '<div class="kv"><span>— مكرر في الملف</span><span>' + res.dupFile + '</span></div>' : '') +
+    Object.keys(counts).map(function(k){
+      return '<div class="kv"><span>— ' + esc(k) + '</span><span>' + counts[k] + '</span></div>';
+    }).join('') +
     '<div class="kv"><span>إجمالي صفوف الملف</span><span>' + res.total + '</span></div>' +
+    (res.coverage ? '<p class="hint" style="margin-top:10px">الملف ده ملا: ' +
+      [['السعر', res.coverage.price], ['الحد الأدنى', res.coverage.min], ['الرصيد', res.coverage.balance],
+       ['الاسم', res.coverage.name], ['الوحدة', res.coverage.unit]]
+        .filter(function(x){ return x[1] > 0; })
+        .map(function(x){ return x[0] + ': ' + fmtInt(x[1]); }).join(' · ') + '</p>' : '') +
+    (res.kind === 'parts' ? '<p class="hint">الرصيد الحالي مش موجود في ملفات الأسعار ولا في ملف الحدود — بيبدأ صفر، وتظبطه من تاب القطع.</p>' : '') +
+    (res.kind === 'departments' && res.missing && res.missing.length
+      ? '<p class="hint" style="margin-top:10px">أقسام موجودة في التطبيق ومش في الملف (' + res.missing.length + '): ' +
+        res.missing.slice(0, 12).map(function(x){ return esc(x); }).join(' · ') +
+        (res.missing.length > 12 ? ' …' : '') + ' — تقدر تمسحها من الإعدادات لو مش محتاجها.</p>' : '') +
+    (res.kind === 'techs' && res.linked ? '<p class="hint">اتربطوا بأوامر قديمة بالاسم: ' + res.linked + '</p>' : '') +
+    (res.kind === 'lifecard' ? '<div class="kv"><span>من تاريخ</span><span>' + (res.firstDate ? fmtDate(res.firstDate) : '—') + '</span></div>' +
+      '<div class="kv"><span>إلى تاريخ</span><span>' + (res.lastDate ? fmtDate(res.lastDate) : '—') + '</span></div>' +
+      '<div class="kv"><span>فنيين اتضافوا من الملف</span><span>' + res.techsAdded + '</span></div>' : '') +
+    (res.kind === 'lifecard' && Object.keys(res.unknownMachines || {}).length
+      ? '<p class="hint" style="margin-top:10px">ماكينات مش موجودة في التطبيق (الأعطال اتسجلت بالكود من غير ربط): ' +
+        Object.keys(res.unknownMachines).slice(0, 12).map(function(k){ return esc(k) + ' (' + res.unknownMachines[k] + ')'; }).join(' · ') +
+        (Object.keys(res.unknownMachines).length > 12 ? ' …' : '') + '</p>' : '') +
+    (res.kind === 'lifecard' && Object.keys(res.unknown || {}).length
+      ? '<p class="hint">أقسام مش معروفة: ' + Object.keys(res.unknown).map(function(k){ return esc(k) + ' (' + res.unknown[k] + ')'; }).join(' · ') + '</p>' : '') +
+    (res.kind === 'lifecard' && res.dbKb > 3000
+      ? '<div class="note" style="margin-top:10px">حجم الداتا بقى ' + fmtInt(res.dbKb) + ' كيلوبايت. لو الموبايل اشتكى من المساحة، امسح أعطال قديمة أو صدّر نسخة واحفظها.</div>' : '') +
     unknownHtml +
     '<button class="btn btn-ghost btn-block" style="margin-top:14px" id="impDone">تم</button>'
   );
-  $('impDone').onclick = function(){ closeSheet(); renderSettings(); };
+  $('impDone').onclick = function(){
+    closeSheet();
+    if (res.kind === 'parts'){ renderParts(); } else { renderSettings(); }
+    if (res.kind === 'departments') renderSettings();
+    if (res.kind === 'techs') renderTechList();
+  };
   var addBtn = $('impAddDepts');
   if (addBtn){
     addBtn.onclick = function(){
       var made = [];
-      unknownKeys.forEach(function(raw){
+      unknownReal.forEach(function(raw){
         if (raw === '(بدون قسم)') return;
         var dep = Store.addDept(raw);
         made.push(dep.name);
-        IMP.pending.forEach(function(p){
-          if (p.dept === raw) Store.updateMachine(p.machineId, { deptId:dep.id });
-        });
+        IMP.pending.forEach(function(p){ if (p.dept === raw) Store.updateMachine(p.machineId, { deptId:dep.id }); });
       });
-      renderSettings();
+      renderSettings(); closeSheet();
       showToast(made.length ? 'اتضاف: ' + made.join('، ') : 'مفيش أقسام تتضاف');
-      closeSheet();
     };
   }
+}
+
+/* ============================================================
+   قطع الغيار
+   ============================================================ */
+var partsState = { q:'', low:false };
+
+function partIsLow(p){
+  var min = Number(p.min) || 0, bal = Number(p.balance) || 0;
+  return min > 0 && bal <= min;
+}
+function lowStockParts(){
+  return Store.data().parts.filter(partIsLow);
+}
+function partLabel(p){
+  return (p.code ? p.code : '') + (p.code && p.name ? ' — ' : '') + (p.name || '');
+}
+function renderParts(){
+  var d = Store.data();
+  var lowCount = lowStockParts().length;
+  var badge = $('pLowCount');
+  if (badge) badge.textContent = String(lowCount);
+
+  var q = (partsState.q || '').trim().toLowerCase();
+  var list = d.parts.filter(function(p){
+    if (partsState.low && !partIsLow(p)) return false;
+    if (q && (String(p.code) + ' ' + String(p.name) + ' ' + String(p.unit)).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort(function(a, b){
+    var la = partIsLow(a) ? 0 : 1, lb = partIsLow(b) ? 0 : 1;
+    if (la !== lb) return la - lb;
+    return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true });
+  });
+
+  $('partsCount').textContent = list.length + ' قطعة' +
+    (partsState.low ? ' تحت الحد الأدنى' : '') +
+    (list.length !== d.parts.length ? ' من إجمالي ' + d.parts.length : '');
+
+  var body = $('partsBody');
+  if (!list.length){
+    body.innerHTML = '<div class="empty">' +
+      (d.parts.length ? 'مفيش قطع مطابقة.' : 'مفيش قطع غيار مسجلة. اضغط «+ قطعة» أو «استيراد قطع من ملف».') +
+      '</div>';
+    return;
+  }
+  body.innerHTML = list.map(function(p){
+    var low = partIsLow(p);
+    return '<div class="item" data-id="' + p.id + '">' +
+      '<div class="l1"><span class="m">' + esc(p.name || p.code) + '</span>' +
+      (low ? '<span class="chip s">تحت الحد</span>' : '') + '</div>' +
+      '<div class="meta">' + esc(p.code) + (p.unit ? ' · ' + esc(p.unit) : '') + ' · السعر ' + fmtMoney(p.price) + '</div>' +
+      '<div class="meta">الرصيد ' + fmtMoney(p.balance) + ' · الحد الأدنى ' + fmtMoney(p.min) + '</div>' +
+    '</div>';
+  }).join('');
+}
+$('pSearch').addEventListener('input', function(){ partsState.q = this.value; renderParts(); });
+$('pLowToggle').addEventListener('click', function(){
+  partsState.low = !partsState.low;
+  this.setAttribute('aria-pressed', String(partsState.low));
+  renderParts();
+});
+$('btnAddPart').addEventListener('click', function(){ openPartForm(null); });
+$('partsBody').addEventListener('click', function(e){
+  var el = e.target.closest('.item');
+  if (!el) return;
+  var p = Store.data().parts.filter(function(x){ return x.id === el.dataset.id; })[0];
+  if (p) openPartForm(p);
+});
+
+function openPartForm(p){
+  var isNew = !p;
+  var v = p || { code:'', name:'', unit:'', price:0, min:0, balance:0 };
+  openSheet(
+    '<h3>' + (isNew ? 'قطعة جديدة' : 'تعديل قطعة') + '</h3>' +
+    '<label for="fpCode">كود القطعة</label><input type="text" id="fpCode" value="' + esc(v.code) + '" inputmode="text">' +
+    '<label for="fpName">الاسم</label><input type="text" id="fpName" value="' + esc(v.name) + '">' +
+    '<label for="fpUnit">الوحدة</label><input type="text" id="fpUnit" value="' + esc(v.unit) + '" placeholder="عدد / متر / كجم">' +
+    '<label for="fpPrice">سعر الوحدة</label><input type="text" id="fpPrice" inputmode="decimal" value="' + (isNew ? '' : fmtMoney(v.price)) + '" placeholder="0.00">' +
+    '<div class="row">' +
+      '<div><label for="fpMin">الحد الأدنى</label><input type="text" id="fpMin" inputmode="decimal" value="' + (isNew ? '' : fmtMoney(v.min)) + '" placeholder="0.00"></div>' +
+      '<div><label for="fpBalance">الرصيد الحالي</label><input type="text" id="fpBalance" inputmode="decimal" value="' + (isNew ? '' : fmtMoney(v.balance)) + '" placeholder="0.00"></div>' +
+    '</div>' +
+    '<div class="row actions" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="fpCancel">إلغاء</button>' +
+      (isNew ? '' : '<button class="btn btn-danger" id="fpDel">حذف</button>') +
+      '<button class="btn btn-primary" id="fpSave">حفظ</button>' +
+    '</div>'
+  );
+  $('fpCancel').onclick = closeSheet;
+  $('fpSave').onclick = function(){
+    var code = ($('fpCode').value || '').trim();
+    var name = ($('fpName').value || '').trim();
+    if (!code && !name){ showToast('اكتب كود أو اسم القطعة'); return; }
+    var rec = {
+      code: code || name, name: name || code,
+      unit: ($('fpUnit').value || '').trim(),
+      price: parseCents($('fpPrice').value) || 0,
+      min: parseCents($('fpMin').value) || 0,
+      balance: parseCents($('fpBalance').value) || 0
+    };
+    if (isNew){
+      var dup = Store.data().parts.filter(function(x){ return norm(x.code) === norm(rec.code); })[0];
+      if (dup){ showToast('الكود ده موجود بالفعل: ' + dup.code); return; }
+      Store.addPart(rec);
+      showToast('اتضافت: ' + rec.code);
+    } else {
+      Store.updatePart(p.id, rec);
+      showToast('اتعدّلت');
+    }
+    closeSheet(); renderParts();
+  };
+  if (!isNew){
+    $('fpDel').onclick = function(){
+      if (!confirm('تحذف القطعة «' + (p.name || p.code) + '»؟')) return;
+      Store.removePart(p.id);
+      closeSheet(); renderParts(); showToast('اتحذفت');
+    };
+  }
+}
+
+/* ---------- تصدير القطع ---------- */
+function buildPartsXlsx(){
+  var parts = Store.data().parts.slice().sort(function(a, b){
+    return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true });
+  });
+  function rowTxt(r, col, text, style){
+    return '<c r="' + col + r + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(text) + '</t></is></c>';
+  }
+  function rowNum(r, col, val, style){
+    return '<c r="' + col + r + '" s="' + style + '"><v>' + (Number(val) / 100).toFixed(2) + '</v></c>';
+  }
+  var sd = [];
+  sd.push('<row r="1" ht="22" customHeight="1">' +
+    rowTxt(1, 'A', 'كود القطعة', 1) + rowTxt(1, 'B', 'الاسم', 1) + rowTxt(1, 'C', 'الوحدة', 1) +
+    rowTxt(1, 'D', 'سعر الوحدة', 1) + rowTxt(1, 'E', 'الحد الأدنى', 1) + rowTxt(1, 'F', 'الرصيد الحالي', 1) + '</row>');
+  var r = 2;
+  parts.forEach(function(p){
+    sd.push('<row r="' + r + '" ht="19" customHeight="1">' +
+      rowTxt(r, 'A', p.code, 3) + rowTxt(r, 'B', p.name, 3) + rowTxt(r, 'C', p.unit, 3) +
+      rowNum(r, 'D', p.price, 2) + rowNum(r, 'E', p.min, 2) + rowNum(r, 'F', p.balance, 2) + '</row>');
+    r++;
+  });
+  var sheet =
+'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+'<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">' +
+'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+'<sheetFormatPr defaultRowHeight="19"/>' +
+'<cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/>' +
+'<col min="3" max="3" width="10" customWidth="1"/><col min="4" max="6" width="13" customWidth="1"/></cols>' +
+'<sheetData>' + sd.join('') + '</sheetData>' +
+'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+'</worksheet>';
+  return zipStore([
+    { name:'[Content_Types].xml', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>' },
+    { name:'_rels/.rels', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>' },
+    { name:'xl/workbook.xml', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="قطع الغيار" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name:'xl/_rels/workbook.xml.rels', data:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>' },
+    { name:'xl/styles.xml', data: STYLES_XML },
+    { name:'xl/worksheets/sheet1.xml', data: sheet }
+  ]);
+}
+$('btnExportParts').addEventListener('click', function(){
+  try {
+    download('قطع-الغيار-' + todayISO() + '.xlsx', buildPartsXlsx());
+    showToast('نزّل ملف Excel');
+  } catch (e){ alert('التصدير فشل: ' + e.message); }
+});
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   الصيانة الوقائية — خطة 2027 المستوردة من ملفات الخطط
+   ============================================================ */
+var pmState = { year:null, month:null, dept:'' };
+var PLAN_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function planYears(){
+  var ys = {};
+  Store.data().plan.forEach(function(p){ ys[p.year] = 1; });
+  return Object.keys(ys).map(Number).sort(function(a,b){ return b - a; });
+}
+function pmInit(){
+  var years = planYears();
+  var now = new Date();
+  var desired = (years.indexOf(now.getFullYear()) >= 0) ? now.getFullYear() : (years[0] || now.getFullYear());
+  if (pmState.year == null || years.indexOf(pmState.year) < 0){
+    pmState.year = desired;
+    pmState.month = (pmState.year === now.getFullYear()) ? now.getMonth() + 1 : 1;
+  }
+  if (pmState.month == null){
+    pmState.month = (pmState.year === now.getFullYear()) ? now.getMonth() + 1 : 1;
+  }
+}
+function pmMonthName(m){ return PLAN_MONTHS[m - 1] || String(m); }
+function planHasMonth(p, m){ return !!(p.months && p.months[m] != null); }
+function planDoneOn(p, m){ return !!(p.done && p.done[m]); }
+
+function pmItems(){
+  return Store.data().plan.filter(function(p){
+    if (p.year !== pmState.year) return false;
+    if (pmState.dept && p.deptId !== pmState.dept) return false;
+    return true;
+  });
+}
+function pmDeptOptions(){
+  var seen = {}, list = [];
+  Store.data().plan.forEach(function(p){
+    if (p.year !== pmState.year) return;
+    if (!p.deptId || seen[p.deptId]) return;
+    seen[p.deptId] = 1;
+    list.push({ id:p.deptId, name:deptName(p.deptId) });
+  });
+  list.sort(function(a,b){ return a.name.localeCompare(b.name, 'ar'); });
+  return list;
+}
+function pmDue(){
+  return pmItems().filter(function(p){ return planHasMonth(p, pmState.month) && !planDoneOn(p, pmState.month); });
+}
+function pmDoneThisMonth(){
+  return pmItems().filter(function(p){ return planDoneOn(p, pmState.month); });
+}
+function pmOverdue(){
+  var out = [];
+  pmItems().forEach(function(p){
+    var missed = [];
+    Object.keys(p.months || {}).forEach(function(k){
+      var m = Number(k);
+      if (m < pmState.month && !planDoneOn(p, m)) missed.push(m);
+    });
+    if (missed.length) out.push({ item:p, months: missed.sort(function(a,b){ return a-b; }) });
+  });
+  return out;
+}
+
+function pmRow(p, opts){
+  opts = opts || {};
+  var m = opts.month || pmState.month;
+  var dept = p.deptId ? deptName(p.deptId) : 'بدون قسم';
+  var day = planHasMonth(p, m) ? p.months[m] : '';
+  var openedRec = (p.opened && p.opened[m]) || null;
+  var order = openedRec && openedRec.orderId
+    ? Store.data().orders.filter(function(o){ return o.id === openedRec.orderId; })[0] : null;
+  var badge = opts.badge || (order ? '<span class="chip w">أمر #' + order.no + '</span>' : '');
+  return '<div class="item" data-id="' + p.id + '" data-month="' + m + '">' +
+    '<div class="l1"><span class="m">' + esc(p.name) + '</span>' + badge + '</div>' +
+    '<div class="meta">' + esc(p.code) + ' · ' + esc(dept) + (day ? ' · اليوم المقترح ' + day : '') + '</div>' +
+    '<div class="row" style="margin-top:8px">' +
+      '<button class="btn btn-sm btn-primary" data-act="done" style="flex:1.3">' +
+        (opts.doneLabel || 'تم') + '</button>' +
+      '<button class="btn btn-sm btn-ghost" data-act="order">' + (order ? 'أمر #' + order.no : 'أمر') + '</button>' +
+      '<button class="btn btn-sm btn-ghost" data-act="open">الشهور</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderPM(){
+  pmInit();
+  $('pmLabel').innerHTML = pmMonthName(pmState.month) + ' ' + pmState.year +
+    '<small>خطة الصيانة الوقائية</small>';
+
+  var deptSel = $('pmDept');
+  var opts = pmDeptOptions();
+  if (pmState.dept && !opts.filter(function(o){ return o.id === pmState.dept; }).length) pmState.dept = '';
+  deptSel.innerHTML = '<option value="">كل الأقسام</option>' + opts.map(function(o){
+    return '<option value="' + o.id + '"' + (o.id === pmState.dept ? ' selected' : '') + '>' + esc(o.name) + '</option>';
+  }).join('');
+  deptSel.style.display = opts.length ? '' : 'none';
+
+  var due = pmDue(), late = pmOverdue(), done = pmDoneThisMonth();
+  $('pmDueCount').textContent = String(due.length);
+  $('pmDoneCount').textContent = String(done.length);
+  $('pmLateCount').textContent = String(late.length);
+  $('pmMonthName').textContent = pmMonthName(pmState.month) + ' ' + pmState.year;
+
+  var dueBox = $('pmDueList');
+  if (!Store.data().plan.length){
+    dueBox.innerHTML = '<div class="empty">مفيش خطة مستوردة. اضغط «استيراد خطة من ملف» تحت واختار ملفات الخطط.</div>';
+  } else if (!due.length){
+    dueBox.innerHTML = '<div class="empty">مفيش ماكينات مستحقة الشهر ده.</div>';
+  } else {
+    dueBox.innerHTML = due.sort(function(a,b){
+      var da = a.deptId || '', db2 = b.deptId || '';
+      if (da !== db2) return da < db2 ? -1 : 1;
+      return String(a.code).localeCompare(String(b.code), 'ar', { numeric:true });
+    }).map(function(p){ return pmRow(p, {}); }).join('');
+  }
+
+  var lateBox = $('pmLateList');
+  if (!late.length){
+    lateBox.innerHTML = '<div class="empty">مفيش متأخرات.</div>';
+  } else {
+    lateBox.innerHTML = late.map(function(x){
+      var first = x.months[0];
+      var badge = '<span class="chip s">متأخر: ' + x.months.map(pmMonthName).join('، ') + '</span>';
+      return pmRow(x.item, { month:first, badge:badge, doneLabel:'تم في ' + pmMonthName(first) });
+    }).join('');
+  }
+
+  var doneBox = $('pmDoneList');
+  if (!done.length){
+    doneBox.innerHTML = '<div class="empty">لسه مفيش شغل متسجل الشهر ده.</div>';
+  } else {
+    doneBox.innerHTML = done.map(function(p){
+      return '<div class="item" data-id="' + p.id + '" data-month="' + pmState.month + '">' +
+        '<div class="l1"><span class="m">' + esc(p.name) + '</span><span class="chip p">تم</span></div>' +
+        '<div class="meta">' + esc(p.code) + ' · ' + esc(p.deptId ? deptName(p.deptId) : 'بدون قسم') +
+          ' · ' + fmtDate(p.done[pmState.month]) + '</div>' +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="btn btn-sm btn-ghost" data-act="undo">تراجع</button>' +
+        '</div></div>';
+    }).join('');
+  }
+}
+$('pmDept').addEventListener('change', function(){ pmState.dept = this.value; renderPM(); });
+$('pmPrev').addEventListener('click', function(){
+  pmState.month--; if (pmState.month < 1){ pmState.month = 12; pmState.year--; }
+  renderPM();
+});
+$('pmNext').addEventListener('click', function(){
+  pmState.month++; if (pmState.month > 12){ pmState.month = 1; pmState.year++; }
+  renderPM();
+});
+
+function pmHandleClick(e){
+  var btn = e.target.closest('button[data-act]');
+  var el = e.target.closest('.item');
+  if (!el) return;
+  var id = el.dataset.id;
+  var month = Number(el.dataset.month) || pmState.month;
+  var item = Store.data().plan.filter(function(p){ return p.id === id; })[0];
+  if (!item) return;
+  if (!btn){ openPmSheet(item); return; }
+  var act = btn.dataset.act;
+  if (act === 'done'){
+    Store.markPlanDone(id, month, todayISO());
+    renderPM();
+    showToast('اتسجل: ' + item.name + ' — ' + pmMonthName(month));
+  } else if (act === 'undo'){
+    Store.clearPlanDone(id, month);
+    renderPM();
+    showToast('اتشال التسجيل');
+  } else if (act === 'open'){
+    openPmSheet(item);
+  } else if (act === 'order'){
+    var openedRec = (item.opened && item.opened[month]) || null;
+    var existing = openedRec && openedRec.orderId
+      ? Store.data().orders.filter(function(o){ return o.id === openedRec.orderId; })[0] : null;
+    if (existing){ openOrderSheet(existing); return; }
+    var mch = item.machineId ? machineById(item.machineId) : null;
+    if (!mch){
+      mch = Store.data().machines.filter(function(m){ return norm(m.code) === norm(item.code); })[0] || null;
+    }
+    var order = Store.addOrder({
+      date: todayISO(), deptId: item.deptId, machineId: mch ? mch.id : '',
+      type:'preventive', woType:'preventive', status:'open', priority:'medium',
+      owner:'', hours:0, minutes:0,
+      desc: 'صيانة وقائية — ' + pmMonthName(month) + ' ' + item.year + (item.code ? ' (' + item.code + ')' : ''),
+      action:'', tech:'',
+      planRef: { planId: item.id, month: month, year: item.year }
+    });
+    if (!order){ showToast('لازم وصف العطل لأوامر 2027 — اكتبه من تاب أوامر الشغل'); return; }
+    Store.markPlanOpened(item.id, month, order.id);
+    renderPM();
+    showToast('اتفتح أمر #' + order.no + ' للماكينة');
+    openOrderSheet(order);
+  }
+}
+$('pmDueList').addEventListener('click', pmHandleClick);
+$('pmLateList').addEventListener('click', pmHandleClick);
+$('pmDoneList').addEventListener('click', pmHandleClick);
+
+function openPmSheet(p){
+  var months = Object.keys(p.months || {}).map(Number).sort(function(a,b){ return a-b; });
+  var rows = PLAN_MONTHS.map(function(nm, i){
+    var m = i + 1;
+    var has = planHasMonth(p, m), doneOn = (p.done && p.done[m]) || '';
+    var state = doneOn ? '<span class="chip p">تم ' + fmtDate(doneOn) + '</span>'
+              : has ? '<span class="chip s">مستحق</span>' : '<span class="hint">—</span>';
+    return '<div class="list-line"><div><div class="nm">' + nm + (has ? ' · يوم ' + p.months[m] : '') + '</div></div>' +
+      '<div style="display:flex;gap:6px;align-items:center">' + state +
+      (has ? '<button class="btn btn-sm ' + (doneOn ? 'btn-ghost' : 'btn-primary') + '" data-m="' + m + '" data-toggle="' + (doneOn ? 'undo' : 'done') + '">' +
+        (doneOn ? 'تراجع' : 'تم') + '</button>' : '') +
+      '</div></div>';
+  }).join('');
+  openSheet(
+    '<h3>' + esc(p.name) + '</h3>' +
+    '<div class="kv"><span>الكود</span><span>' + esc(p.code) + '</span></div>' +
+    '<div class="kv"><span>القسم</span><span>' + esc(p.deptId ? deptName(p.deptId) : 'بدون قسم') + '</span></div>' +
+    '<div class="kv"><span>السنة</span><span>' + p.year + '</span></div>' +
+    '<div class="kv"><span>شهور الصيانة</span><span>' + (months.length ? months.map(pmMonthName).join('، ') : '—') + '</span></div>' +
+    '<div style="margin-top:10px">' + rows + '</div>' +
+    '<button class="btn btn-ghost btn-block" style="margin-top:14px" id="pmSheetClose">إغلاق</button>'
+  );
+  $('pmSheetClose').onclick = closeSheet;
+  $('sheet').querySelectorAll('button[data-toggle]').forEach(function(b){
+    b.onclick = function(){
+      var m = Number(b.dataset.m);
+      if (b.dataset.toggle === 'done') Store.markPlanDone(p.id, m, todayISO());
+      else Store.clearPlanDone(p.id, m);
+      closeSheet(); renderPM();
+      showToast('اتحدّث: ' + p.name + ' — ' + pmMonthName(m));
+    };
+  });
+}
+
+/* ============================================================
+   استيراد خطة الصيانة من ملفات الخطط
+   ============================================================ */
+var PLANIMP = { files: [], busy:false };
+
+$('btnImportPlan').addEventListener('click', function(){ $('importFilePlan').click(); });
+
+function planLabelRe(){ return /^(كود|الكود|اسم المعدة|اسم المعده|المعده|السنه|الشهر|التاريخ المقترح|التاريخ المنفذ|الصيانه|رئيس القسم|رئيس قطاع|FM-901|شركه|MISR|مواعيد|خطه|خطة|صيانه تم|صيانه لم|م)$/; }
+
+function planDetect(rows){
+  var width = rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+  var monthCols = null, headerRow = -1;
+  for (var r = 0; r < rows.length && r < 40; r++){
+    var found = {}, row = rows[r] || [];
+    for (var c = 0; c < row.length; c++){
+      var mi = PLAN_MONTHS.map(norm).indexOf(norm(row[c]));
+      if (mi >= 0 && found[mi + 1] === undefined) found[mi + 1] = c;
+    }
+    if (Object.keys(found).length >= 6){ monthCols = found; headerRow = r; break; }
+  }
+  if (!monthCols) return null;
+
+  /* عمود «التاريخ المقترح» جوه كل بلوك 3 أعمدة */
+  var proposed = {};
+  Object.keys(monthCols).forEach(function(k){
+    var c0 = monthCols[k];
+    var col = c0;
+    for (var r2 = headerRow + 1; r2 <= Math.min(headerRow + 4, rows.length - 1); r2++){
+      for (var cc = c0 - 1; cc <= c0 + 2; cc++){
+        if (norm((rows[r2] || [])[cc]) === norm('التاريخ المقترح')){ col = cc; r2 = 99; break; }
+      }
+    }
+    proposed[k] = col;
+  });
+
+  /* السنة */
+  var year = null;
+  for (var r3 = 0; r3 <= headerRow && !year; r3++){
+    var rr = rows[r3] || [];
+    for (var c3 = 0; c3 < rr.length; c3++){
+      var v = String(rr[c3] || '').trim();
+      if (/^20\d\d$/.test(v)){ year = Number(v); break; }
+    }
+  }
+
+  /* عمود الكود والاسم */
+  var monthColSet = {};
+  Object.keys(proposed).forEach(function(k){
+    for (var k2 = 0; k2 < 3; k2++) monthColSet[proposed[k] + k2] = 1;
+  });
+  var codeScore = {}, nameScore = {};
+  for (var r4 = headerRow + 1; r4 < rows.length; r4++){
+    var row4 = rows[r4] || [];
+    for (var c4 = 0; c4 < width; c4++){
+      if (monthColSet[c4]) continue;
+      var s = String(row4[c4] || '').trim();
+      if (!s) continue;
+      if (/^\d{5,}$/.test(s) || /غير مكود/.test(s)) codeScore[c4] = (codeScore[c4] || 0) + 1;
+      else if (/\p{L}{3,}/u.test(s) && !/^\d+$/.test(s) && !planLabelRe().test(norm(s))) nameScore[c4] = (nameScore[c4] || 0) + 1;
+    }
+  }
+  function best(score){
+    var bc = -1, bv = 0;
+    Object.keys(score).forEach(function(c){ if (score[c] > bv){ bv = score[c]; bc = Number(c); } });
+    return bv >= 1 ? bc : -1;
+  }
+  var codeCol = best(codeScore);
+  if (codeCol < 0){
+    /* احتياطي: عمود عنوانه «كود»، وإلا العمود C زي ما خططه متعمولة */
+    for (var rh = 0; rh <= headerRow && codeCol < 0; rh++){
+      var hrow = rows[rh] || [];
+      for (var hc = 0; hc < hrow.length; hc++){
+        if (/^(كود|الكود|كود المعدة|كود الماكينة)$/.test(norm(hrow[hc]))){ codeCol = hc; break; }
+      }
+    }
+    if (codeCol < 0 && width > 2) codeCol = 2;
+  }
+  var nameCol = -1, nv = 0;
+  Object.keys(nameScore).forEach(function(c){
+    if (Number(c) === codeCol) return;
+    if (nameScore[c] > nv){ nv = nameScore[c]; nameCol = Number(c); }
+  });
+  if (nameCol < 0) return null;
+
+  /* الصفوف */
+  var items = [];
+  for (var r5 = headerRow + 1; r5 < rows.length; r5++){
+    var row5 = rows[r5] || [];
+    var code = String(row5[codeCol] == null ? '' : row5[codeCol]).trim();
+    var name = String(row5[nameCol] == null ? '' : row5[nameCol]).trim();
+    if (!code || !name) continue;
+    if (planLabelRe().test(norm(code)) || planLabelRe().test(norm(name))) continue;
+    var months = {}, any = false;
+    Object.keys(proposed).forEach(function(k){
+      var v2 = String(row5[proposed[k]] == null ? '' : row5[proposed[k]]).trim();
+      if (!v2) return;
+      var d = Number(v2);
+      if (isFinite(d) && d >= 1 && d <= 31){ months[k] = d; any = true; }
+    });
+    if (!any) continue;
+    items.push({ code:code, name:name, months:months });
+  }
+  return { year: year, headerRow: headerRow, monthCount: Object.keys(proposed).length,
+           codeCol: codeCol, nameCol: nameCol, items: items, width: width };
+}
+
+$('importFilePlan').addEventListener('change', async function(){
+  var files = Array.prototype.slice.call(this.files || []);
+  if (!files.length) return;
+  PLANIMP.files = [];
+  var failed = [];
+  for (var i = 0; i < files.length; i++){
+    var f = files[i];
+    try {
+      var rows = await parseXlsx(await f.arrayBuffer());
+      var sheetTitle = rows.sheetName || '';
+      rows = rows.filter(function(r){ return r && r.some(function(c){ return String(c || '').trim() !== ''; }); });
+      var det = planDetect(rows);
+      if (!det || !det.items.length) throw new Error('NOPLAN');
+      var yearFromName = (f.name.match(/20\d\d/) || [])[0];
+      det.year = det.year || (yearFromName ? Number(yearFromName) : 2027);
+      det.fileName = f.name;
+      det.sheetName = sheetTitle || (f.name.split('-')[2] || f.name).replace(/\.xlsx$/i, '');
+      det.deptGuess = matchDept(det.sheetName) || matchDept(f.name) || '';
+      det.deptRaw = det.sheetName;
+      PLANIMP.files.push(det);
+    } catch (e){
+      failed.push(f.name + ' — ' + (e.message === 'NODEFLATE' ? 'المتصفح مش قادر يفك ملفات Excel' : 'مفيش صف شهور أو مفيش ماكينات'));
+    }
+  }
+  this.value = '';
+  if (!PLANIMP.files.length){
+    openSheet('<h3>استيراد خطة</h3><div class="note">مقدرتش أقرا الملفات دي:<br>' + esc(failed.join('\n')) + '</div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impClose">إغلاق</button>');
+    $('impClose').onclick = closeSheet;
+    return;
+  }
+  renderPlanPreview(failed);
+});
+
+function renderPlanPreview(failed){
+  var depts = Store.data().departments.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  var rows = PLANIMP.files.map(function(f, i){
+    var opts = depts.map(function(d){
+      return '<option value="' + d.id + '"' + (d.id === f.deptGuess ? ' selected' : '') + '>' + esc(d.name) + '</option>';
+    }).join('');
+    opts += '<option value="__new" ' + (f.deptGuess ? '' : 'selected') + '>+ قسم جديد: ' + esc(f.deptRaw) + '</option>';
+    var total = f.items.length;
+    var withMonths = f.items.filter(function(x){ return Object.keys(x.months).length; }).length;
+    return '<div style="border-top:1px solid var(--line); padding-top:10px; margin-top:10px">' +
+      '<div class="nm" style="font-weight:700;font-size:14.5px">' + esc(f.sheetName) + '</div>' +
+      '<div class="sub2" style="font-size:12.5px;color:var(--muted)">' + total + ' ماكينة · ' + f.monthCount + ' شهر · سنة ' + f.year + '</div>' +
+      '<div class="sub2" style="font-size:12px;color:var(--muted)">الكود من عمود ' + colName(f.codeCol) + ' · الاسم من عمود ' + colName(f.nameCol) + '</div>' +
+      '<select data-file="' + i + '" style="margin-top:8px">' + opts + '</select>' +
+    '</div>';
+  }).join('');
+  var totalItems = PLANIMP.files.reduce(function(s, f){ return s + f.items.length; }, 0);
+  openSheet(
+    '<h3>استيراد خطة الصيانة</h3>' +
+    '<div class="kv"><span>ملفات</span><span>' + PLANIMP.files.length + '</span></div>' +
+    '<div class="kv"><span>ماكينات</span><span>' + totalItems + '</span></div>' +
+    (failed.length ? '<div class="note" style="margin-top:8px">اتخطى: ' + esc(failed.join(' | ')) + '</div>' : '') +
+    '<p class="hint">اتأكد إن كل ملف على القسم الصح. الشهور اتقرأت من صف الشهور في الملف.</p>' +
+    rows +
+    '<div class="row actions" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="planCancel">إلغاء</button>' +
+      '<button class="btn btn-primary" id="planGo">استيراد ' + totalItems + ' ماكينة</button>' +
+    '</div>'
+  );
+  $('planCancel').onclick = closeSheet;
+  $('planGo').onclick = function(){
+    $('sheet').querySelectorAll('select[data-file]').forEach(function(s){
+      var f = PLANIMP.files[Number(s.dataset.file)];
+      if (s.value === '__new'){
+        var dep = Store.addDept(f.deptRaw);
+        f.deptId = dep.id;
+      } else f.deptId = s.value;
+    });
+    var res = applyPlan(PLANIMP.files);
+    closeSheet();
+    renderPM(); renderSettings();
+    openSheet('<h3>تم استيراد الخطة</h3>' +
+      '<div class="kv"><span>ماكينات جديدة</span><span>' + res.added + '</span></div>' +
+      '<div class="kv"><span>اتحدّثت</span><span>' + res.updated + '</span></div>' +
+      '<div class="kv"><span>ملفات</span><span>' + PLANIMP.files.length + '</span></div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:14px" id="impDone">تم</button>');
+    $('impDone').onclick = function(){ closeSheet(); renderPM(); };
+  };
+}
+
+function planKey(o){
+  var code = norm(o.code), name = norm(o.name);
+  var isCode = /^\d{4,}$/.test(String(o.code).trim());
+  return o.year + '|' + (o.deptId || '') + '|' + code + (isCode ? '' : '|' + name);
+}
+function applyPlan(files){
+  var db = Store.data();
+  var index = {};
+  db.plan.forEach(function(p){ index[planKey(p)] = p; });
+  var added = 0, updated = 0;
+  files.forEach(function(f){
+    f.items.forEach(function(it){
+      var key = planKey({ year:f.year, deptId:f.deptId, code:it.code, name:it.name });
+      var ex = index[key];
+      if (ex){
+        ex.months = it.months;
+        ex.name = it.name;
+        ex.updatedAt = nowISO();
+        updated++;
+      } else {
+        var mch = db.machines.filter(function(m){ return norm(m.code) === norm(it.code); })[0];
+        var rec = { id:uuid(), year:f.year, deptId:f.deptId, code:it.code, name:it.name,
+                    months:it.months, done:{}, machineId: mch ? mch.id : '', updatedAt:nowISO() };
+        db.plan.push(rec); index[key] = rec; added++;
+      }
+    });
+  });
+  db.updatedAt = nowISO();
+  Store.save();
+  return { added:added, updated:updated };
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   استيراد كارتة الحياة (تاريخ الأعطال القديم)
+   ============================================================ */
+FIELD_SPECS.lifecard = [
+  { key:'date',    label:'عمود التاريخ',        heads:['التاريخ','تاريخ العطل','تاريخ الاصلاح','تاريخ الإصلاح','date'], test:/تاريخ|date/ },
+  { key:'dept',    label:'عمود القسم',          heads:['القسم','الادارة','الإدارة','الاداره','الورشة','القطاع','department','dept'], test:/قسم|ادار|depart/ },
+  { key:'code',    label:'عمود كود الماكينة',   heads:['كود الماكينة','كود الماكينه','كود المعدة','كود الاصل','الكود','كود','code'], test:/كود|code/ },
+  { key:'machine', label:'عمود اسم الماكينة',   heads:['اسم الماكينة','اسم الماكينه','اسم المعدة','الماكينة','المعدة','machine','name'], test:/ماكين|معد|machine|name/ },
+  { key:'fault',   label:'عمود وصف العطل',      heads:['وصف العطل','العطل','البيان','عطل','fault','description','problem'], test:/عطل|بيان|fault|desc|problem/ },
+  { key:'action',  label:'عمود الإجراء',        heads:['الاجراء','الإجراء','الاصلاح','الإصلاح','العلاج','action','repair','solution'], test:/اجراء|إجراء|اصلاح|إصلاح|علاج|action|repair/ },
+  { key:'type',    label:'عمود النوع',          heads:['النوع','نوع الصيانة','نوع العطل','type'], test:/نوع|type/ },
+  { key:'hours',   label:'عمود الساعات',        heads:['الساعات','ساعات','عدد الساعات','الوقت','hours','hrs'], test:/ساع|hour|hr/ },
+  { key:'minutes', label:'عمود الدقايق',        heads:['الدقايق','دقايق','الدقائق','دقائق','minutes','mins'], test:/دقايق|دقائق|minute|mins/ },
+  { key:'tech',    label:'عمود الفني',          heads:['الفني','الفنى','اسم الفني','الميكانيكي','technician','tech'], test:/فني|فنى|ميكانيك|tech/ }
+];
+PREVIEW_COLS.lifecard = [{ k:'date', t:'التاريخ' }, { k:'code', t:'الكود' }, { k:'machine', t:'الماكينة' }, { k:'hours', t:'ساعات' }];
+
+$('btnImportLife').addEventListener('click', function(){ $('importFileLife').click(); });
+$('importFileLife').addEventListener('change', async function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var fname = file.name || '';
+  try {
+    openSheet('<h3>كارتة الحياة</h3><div class="note">بقرا الملف…</div>');
+    var wb = await parseWorkbook(await file.arrayBuffer());
+    LIFE.wb = wb; LIFE.fileName = fname;
+    lifePrepare();
+    renderLifePreview();
+  } catch (e){
+    var msg = 'مش قادر أقرا الملف ده.';
+    if (e.message === 'NODEFLATE') msg = 'المتصفح ده مش قادر يفتح ملفات Excel مباشرة. اعمله Save As بصيغة CSV وارفع الـCSV.';
+    else if (e.message === 'BADZIP' || e.message === 'NOSHEET' || e.message === 'EMPTY') msg = 'الملف ده مش ملف Excel صالح أو مفيش فيه شيت أعطال.';
+    else if (e.message === 'NOHEADER') msg = 'مش لاقي صف عناوين فيه «التاريخ» و«كود المعدة». اتأكد إن الشيت زي ما هو.';
+    openSheet('<h3>كارتة الحياة</h3><div class="note">' + esc(msg) + '</div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impClose">إغلاق</button>');
+    $('impClose').onclick = closeSheet;
+  } finally { this.value = ''; }
+});
+
+function lifeTechKey(s){
+  return String(s == null ? '' : s)
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function lifeParseDate(v){
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  var n = Number(s);
+  if (isFinite(n) && n > 0 && n < 60000 && String(n).indexOf('.') < 0){
+    var dt = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000);
+    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth()+1).padStart(2,'0') + '-' + String(dt.getUTCDate()).padStart(2,'0');
+  }
+  var m = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+  if (m) return m[1] + '-' + String(m[2]).padStart(2,'0') + '-' + String(m[3]).padStart(2,'0');
+  m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if (m){
+    var a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+    if (y < 100) y += 2000;
+    var day = a, mon = b;
+    if (mon > 12 && day <= 12){ day = b; mon = a; }
+    if (y >= 1990 && mon >= 1 && mon <= 12 && day >= 1 && day <= 31){
+      return y + '-' + String(mon).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    }
+  }
+  return '';
+}
+function lifeDuration(hv, mv){
+  var h = 0, m = 0;
+  var hasM = (mv !== null && mv !== undefined && String(mv).trim() !== '');
+  var hasH = (hv !== null && hv !== undefined && String(hv).trim() !== '');
+  if (hasM){
+    h = Math.floor(Number(hv) || 0);
+    m = Math.round(Number(mv) || 0);
+    if (!isFinite(h)) h = 0;
+    h += Math.floor(m / 60); m = m % 60;
+  } else if (hasH){
+    var raw = String(hv).replace(/[^\d.:]/g, '');
+    if (raw.indexOf(':') >= 0){
+      var parts = raw.split(':');
+      h = Number(parts[0]) || 0; m = Number(parts[1]) || 0;
+    } else {
+      var f = parseFloat(raw) || 0;
+      h = Math.floor(f);
+      m = Math.round((f - h) * 60);
+    }
+  }
+  return { hours: Math.max(0, Math.floor(h)), minutes: Math.min(59, Math.max(0, Math.round(m))) };
+}
+/* ---------- استيراد كارتة الحياة (الشيت الحقيقي بتاع المصنع) ---------- */
+var LIFE = { wb:null, fileName:'', sheetName:'', headerIdx:0, headers:[], rows:[], map:null,
+             machines:{}, workers:{}, codeSheet:'', workerSheet:'' };
+
+var LIFE_DEPT_ALIAS = (function(){
+  var m = {};
+  function add(canon, list){ list.forEach(function(x){ m[normDept(x)] = canon; }); }
+  add('المطبعه', ['المطبعه','المطبعة','صيانه المطبعه','صيانة المطبعه','صيانه المطبعة']);
+  add('المقصات', ['المقصات','المقص']);
+  add('الكرد', ['الكرد','مصنع الكرد','الكردية']);
+  add('التجهيز', ['التجهيز','التجيهز','التجهيزات']);
+  add('الحياكه', ['الحياكه','الحياكة','الحياك']);
+  add('الراشل', ['الراشل','الراشيل']);
+  add('السباكه', ['السباكه','السباكة','السباكه']);
+  add('النسيج الدائري', ['النسيج الدائري','النسيج الدائرى','انسيج الدائري','انسيج الدائرى','النسيج الدارئري','النسبج الدائري','النسيج الدائري ']);
+  return m;
+})();
+
+function lifeCell(r, j){
+  if (!r || j == null || j < 0) return '';
+  var v = r[j];
+  return (v == null) ? '' : String(v).trim();
+}
+function lifeSheetName(wb, re){
+  for (var i = 0; i < wb.names.length; i++){ if (re.test(wb.names[i])) return wb.names[i]; }
+  return '';
+}
+function lifeHeaderRow(rows){
+  var limit = Math.min(rows.length, 40), i, j;
+  for (i = 0; i < limit; i++){
+    var r = rows[i] || [];
+    for (j = 0; j < r.length; j++){ if (normDept(String(r[j] == null ? '' : r[j])) === 'التاريخ') return i; }
+  }
+  for (i = 0; i < limit; i++){
+    var c = 0, row = rows[i] || [];
+    for (j = 0; j < row.length; j++){ if (String(row[j] == null ? '' : row[j]).trim() !== '') c++; }
+    if (c >= 4) return i;
+  }
+  return 0;
+}
+function lifeGuessTypeCol(rows, used){
+  var width = 0, i, j;
+  for (i = 0; i < Math.min(rows.length, 400); i++){ if (rows[i]) width = Math.max(width, rows[i].length); }
+  var best = -1, bestScore = 0;
+  for (j = 0; j < width; j++){
+    if (used.indexOf(j) >= 0) continue;
+    var hit = 0, nonEmpty = 0;
+    for (i = 0; i < Math.min(rows.length, 400); i++){
+      var v = String((rows[i] || [])[j] == null ? '' : (rows[i] || [])[j]).trim();
+      if (!v) continue;
+      nonEmpty++;
+      if (/وقائ|وقائى|فجائ|فجائى|لايؤثر|يؤثر/.test(v)) hit++;
+    }
+    if (hit >= 10 && nonEmpty){
+      var score = hit / nonEmpty;
+      if (score > 0.6 && score > bestScore){ best = j; bestScore = score; }
+    }
+  }
+  return best;
+}
+function lifeMapColumns(headers, rows){
+  var m = { date:-1, dept:-1, code:-1, name:-1, fault:-1, type:-1, minutes:-1, hours:-1, parts:-1, workers:[] };
+  headers.forEach(function(h, j){
+    var t = normDept(String(h == null ? '' : h));
+    if (!t) return;
+    if (m.date < 0 && /^التاريخ$/.test(t)) m.date = j;
+    else if (m.dept < 0 && /القسم/.test(t)) m.dept = j;
+    else if (m.code < 0 && /كود/.test(t) && /(معد|ماكين)/.test(t)) m.code = j;
+    else if (m.fault < 0 && /^العطل$/.test(t)) m.fault = j;
+    else if (m.minutes < 0 && /بالدقيق|بالدقايق|بالدقائق/.test(t)) m.minutes = j;
+    else if (m.hours < 0 && /بالساع/.test(t)) m.hours = j;
+    else if (m.parts < 0 && /قطع الغيار/.test(t)) m.parts = j;
+    else if (m.name < 0 && /اسم الماكن|اسم المعد/.test(t)) m.name = j;
+  });
+  var byN = {};
+  headers.forEach(function(h, j){
+    var t = normDept(String(h == null ? '' : h));
+    var k = t.match(/^الكود\s*(\d)$/);
+    if (k){ var n1 = Number(k[1]); byN[n1] = byN[n1] || { n:n1, code:-1, name:-1 }; byN[n1].code = j; }
+    var p = t.match(/^القائم بالعمل\s*(\d)$/);
+    if (p){ var n2 = Number(p[1]); byN[n2] = byN[n2] || { n:n2, code:-1, name:-1 }; byN[n2].name = j; }
+  });
+  m.workers = Object.keys(byN).map(function(k){ return byN[k]; }).sort(function(a, b){ return a.n - b.n; });
+  var used = [m.date, m.dept, m.code, m.fault, m.minutes, m.hours, m.parts, m.name];
+  m.workers.forEach(function(w){ used.push(w.code); used.push(w.name); });
+  m.type = lifeGuessTypeCol(rows, used);
+  return m;
+}
+function lifeTable(rows, hdrIdx){
+  var headers = rows[hdrIdx] || [];
+  var map = { code:-1, name:-1, dept:-1 };
+  headers.forEach(function(h, j){
+    var t = normDept(String(h == null ? '' : h));
+    if (map.code < 0 && /كود/.test(t)) map.code = j;
+    else if (map.name < 0 && /اسم/.test(t)) map.name = j;
+    else if (map.dept < 0 && /قسم/.test(t)) map.dept = j;
+  });
+  return { map:map, rows: rows.slice(hdrIdx + 1) };
+}
+function lifePrepare(){
+  var wb = LIFE.wb;
+  LIFE.sheetName = lifeSheetName(wb, /اعطال|أعطال/) || wb.names[0] || '';
+  if (!LIFE.sheetName) throw new Error('NOSHEET');
+  var rows = wb.sheets[LIFE.sheetName] || [];
+  if (!rows.length) throw new Error('EMPTY');
+  LIFE.headerIdx = lifeHeaderRow(rows);
+  LIFE.headers = rows[LIFE.headerIdx] || [];
+  LIFE.rows = rows.slice(LIFE.headerIdx + 1);
+  LIFE.map = lifeMapColumns(LIFE.headers, LIFE.rows);
+  if (LIFE.map.date < 0 || LIFE.map.code < 0) throw new Error('NOHEADER');
+
+  LIFE.machines = {};
+  LIFE.codeSheet = lifeSheetName(wb, /ماكين/);
+  if (LIFE.codeSheet){
+    var cr = wb.sheets[LIFE.codeSheet] || [];
+    var ci = 0;
+    for (var i = 0; i < Math.min(cr.length, 10); i++){
+      if ((cr[i] || []).some(function(c){ return /كود/.test(String(c == null ? '' : c)); })){ ci = i; break; }
+    }
+    var t = lifeTable(cr, ci);
+    t.rows.forEach(function(r){
+      var code = lifeCell(r, t.map.code);
+      if (!code) return;
+      LIFE.machines[norm(code)] = { code:code,
+        name: t.map.name >= 0 ? lifeCell(r, t.map.name) : '',
+        dept: t.map.dept >= 0 ? lifeCell(r, t.map.dept) : '' };
+    });
+  }
+  LIFE.workers = {};
+  LIFE.workerSheet = lifeSheetName(wb, /عمال|عامل/);
+  if (LIFE.workerSheet){
+    var wr = wb.sheets[LIFE.workerSheet] || [];
+    var wi = 0;
+    for (var k = 0; k < Math.min(wr.length, 10); k++){
+      if ((wr[k] || []).some(function(c){ return /كود/.test(String(c == null ? '' : c)); })){ wi = k; break; }
+    }
+    var wt = lifeTable(wr, wi);
+    wt.rows.forEach(function(r){
+      var code = lifeCell(r, wt.map.code);
+      var nm = wt.map.name >= 0 ? lifeCell(r, wt.map.name) : '';
+      if (code && nm) LIFE.workers[norm(code)] = nm;
+    });
+  }
+}
+function lifeColLetter(j){
+  if (j == null || j < 0) return '—';
+  var s = '';
+  j = j + 1;
+  while (j > 0){ var m = (j - 1) % 26; s = String.fromCharCode(65 + m) + s; j = Math.floor((j - 1) / 26); }
+  return s;
+}
+function renderLifePreview(){
+  var m = LIFE.map;
+  var row = function(label, j){
+    return '<div class="kv"><span>' + label + '</span><span>' + lifeColLetter(j) + '</span></div>';
+  };
+  var techLine = m.workers.length
+    ? m.workers.map(function(w){ return lifeColLetter(w.name >= 0 ? w.name : w.code); }).join(' · ')
+    : '—';
+  openSheet(
+    '<h3>كارتة الحياة</h3>' +
+    '<div class="kv"><span>الملف</span><span>' + esc(LIFE.fileName) + '</span></div>' +
+    '<div class="kv"><span>شيت الأعطال</span><span>' + esc(LIFE.sheetName) + '</span></div>' +
+    '<div class="kv"><span>صفوف البيانات</span><span>' + fmtInt(LIFE.rows.length) + '</span></div>' +
+    '<p class="hint" style="margin-top:10px">الأعمدة اللي اتقرأت من صف رقم ' + (LIFE.headerIdx + 1) + ':</p>' +
+    row('التاريخ', m.date) + row('القسم', m.dept) + row('كود الماكينة', m.code) +
+    row('العطل', m.fault) + row('النوع', m.type) + row('الدقايق', m.minutes) +
+    row('الساعات', m.hours) + row('قطع الغيار', m.parts) +
+    '<div class="kv"><span>الفنيين (أعمدة الأسماء)</span><span>' + techLine + '</span></div>' +
+    '<div class="kv"><span>شيت أكواد الماكينات</span><span>' + (LIFE.codeSheet ? esc(LIFE.codeSheet) + ' — ' + fmtInt(Object.keys(LIFE.machines).length) + ' كود' : 'مش موجود') + '</span></div>' +
+    '<div class="kv"><span>شيت أكواد العمال</span><span>' + (LIFE.workerSheet ? esc(LIFE.workerSheet) + ' — ' + fmtInt(Object.keys(LIFE.workers).length) + ' كود' : 'مش موجود') + '</span></div>' +
+    '<p class="hint" style="margin-top:10px">الأعطال هتتسجل كأوامر شغل مقفولة. المكرر هيتشال، والصفوف اللي فيها مشكلة هتتعدى وتتعد لك في الآخر.</p>' +
+    '<div class="row actions" style="margin-top:16px">' +
+      '<button class="btn btn-ghost" id="impCancel">إلغاء</button>' +
+      '<button class="btn btn-primary" id="impGo">استيراد ' + fmtInt(LIFE.rows.length) + ' صف</button>' +
+    '</div>'
+  );
+  $('impCancel').onclick = closeSheet;
+  $('impGo').onclick = function(){
+    var btn = $('impGo');
+    btn.disabled = true; btn.textContent = 'بيستورد…';
+    setTimeout(function(){
+      var res;
+      try { res = lifeApply(); }
+      catch (err){ alert('الاستيراد وقف: ' + (err && err.message ? err.message : err)); closeSheet(); return; }
+      renderLifeResult(res);
+    }, 30);
+  };
+}
+function lifeWorkersKey(o){
+  var ws = (o.workers || []).map(function(w){ return lifeTechKey(w.name || w.code); }).filter(Boolean);
+  if (!ws.length) ws = [lifeTechKey(o.owner || o.tech || '')];
+  return ws.join('+');
+}
+function lifeKey(date, code, workers, minutes, fault){
+  return date + '|' + norm(code) + '|' + workers + '|' + minutes + '|' + lifeTechKey(fault).slice(0, 60);
+}
+function lifeApply(){
+  var db = Store.data();
+  var map = LIFE.map;
+  var res = { total: LIFE.rows.length, added:0, placeholder:0, noDate:0, oldDate:0, dup:0,
+              noMachine:0, unmatchedMachines:{}, unmatchedDepts:{}, techsAdded:0, techUsed:{},
+              flagged:[], flaggedN:0, unclassified:0, bothN:0, firstDate:'', lastDate:'', dbKb:0, quota:false };
+  var seen = {};
+  var seq = db.seq || 0;
+  var mByCode = {};
+  db.machines.forEach(function(m){ if (m.code) mByCode[norm(m.code)] = m; });
+  var deptIdByName = {};
+  db.departments.forEach(function(d){ deptIdByName[normDept(d.name)] = d.id; });
+  var techExisting = {};
+  db.technicians.forEach(function(t){ techExisting[lifeTechKey(t.name)] = t; });
+  var seenNoCode = {};
+  db.orders.forEach(function(o){
+    if (o.machineCode && /^\d/.test(o.machineCode)){
+      seen[lifeKey(o.date, o.machineCode, lifeWorkersKey(o), totalMinutes(o), o.desc)] = 1;
+      return;
+    }
+    if (!o.hist) return;
+    seenNoCode[lifeKey(o.date, o.deptId, lifeWorkersKey(o), totalMinutes(o), o.desc)] = 1;
+  });
+  var newTechs = {}, dates = [], addedIds = [];
+
+  LIFE.rows.forEach(function(r){
+    if (!r || !r.length) { res.placeholder++; return; }
+    var dateRaw = lifeCell(r, map.date);
+    var codeRaw = lifeCell(r, map.code);
+    var fault = lifeCell(r, map.fault);
+    var isPlaceholderCode = !!codeRaw && /^[#.\u2026\-\u2013\u2014\s]+$/.test(codeRaw);
+    if (isPlaceholderCode){ res.placeholder++; return; }
+    if (!dateRaw && !codeRaw && !fault){ res.placeholder++; return; }
+    var date = lifeParseDate(dateRaw);
+    if (!date){ res.noDate++; return; }
+    if (Number(date.slice(0, 4)) < 2000){ res.oldDate++; return; }
+
+    var realCode = /^\d{5,8}$/.test(codeRaw);
+    var code = realCode ? codeRaw : '';
+    if (!realCode) res.noMachine++;
+
+    /* المدة */
+    var mvRaw = map.minutes >= 0 ? lifeCell(r, map.minutes) : '';
+    var hvRaw = map.hours >= 0 ? lifeCell(r, map.hours) : '';
+    var mv = Number(mvRaw), hv = Number(hvRaw);
+    var hasM = mvRaw !== '' && isFinite(mv) && mv > 0;
+    var hasH = hvRaw !== '' && isFinite(hv) && hv > 0;
+    var hours = 0, minutes = 0, flag = '';
+    if (hasM && hasH){
+      res.bothN++;
+      hours = Math.max(hv, mv / 60);
+    } else if (hasM){
+      hours = mv / 60;
+    } else if (hasH){
+      hours = hv;
+    }
+    if (hasM && mv > 59){ res.flaggedN++; if (res.flagged.length < 12) res.flagged.push('دقايق ' + mv + ' — ' + date + (code ? ' — ' + code : '')); flag = 'المدة في الكارتة غير منطقية: ' + mv + ' دقيقة'; }
+    if (hasH && hv > 12){ res.flaggedN++; if (res.flagged.length < 12) res.flagged.push('ساعات ' + hv + ' — ' + date + (code ? ' — ' + code : '')); flag = 'المدة في الكارتة غير منطقية: ' + hv + ' ساعة'; }
+    hours = Math.max(0, Math.floor(hours));
+    minutes = Math.round((Math.max(0, (hasM && hasH ? Math.max(hv, mv / 60) : (hasM ? mv / 60 : hv))) - hours) * 60);
+    if (minutes > 59) minutes = 59;
+
+    /* الفنيين */
+    var workers = [];
+    map.workers.forEach(function(w){
+      var wcode = lifeCell(r, w.code);
+      var wname = lifeCell(r, w.name);
+      if (!wname && wcode) wname = LIFE.workers[norm(wcode)] || '';
+      if (!wcode && !wname) return;
+      workers.push({ code:wcode, name: wname || wcode });
+    });
+    var owner = workers.length ? (workers[0].name || workers[0].code) : '';
+
+    /* القسم */
+    var deptRaw = lifeCell(r, map.dept);
+    var deptId = '';
+    if (deptRaw){
+      deptId = matchDept(deptRaw) || '';
+      if (!deptId){
+        var canon = LIFE_DEPT_ALIAS[normDept(deptRaw)];
+        if (canon) deptId = deptIdByName[normDept(canon)] || '';
+      }
+      if (!deptId) res.unmatchedDepts[deptRaw] = (res.unmatchedDepts[deptRaw] || 0) + 1;
+    }
+
+    /* الماكينة */
+    var mch = code ? mByCode[norm(code)] : null;
+    var info = code ? LIFE.machines[norm(code)] : null;
+    if (code && !mch) res.unmatchedMachines[code] = (res.unmatchedMachines[code] || 0) + 1;
+    var mname = (info && info.name) || lifeCell(r, map.name) || '';
+    if (!mch && code && mname) res.unmatchedMachines[code + ' — ' + mname.slice(0, 24)] = res.unmatchedMachines[code] || 1;
+    if (!deptId && info && info.dept){
+      var d2 = matchDept(info.dept) || deptIdByName[normDept(LIFE_DEPT_ALIAS[normDept(info.dept)] || '')] || '';
+      if (d2) deptId = d2;
+    }
+    if (!deptId && mch && mch.deptId) deptId = mch.deptId;
+
+    /* المكرر: بس للصفوف اللي فيها كود ماكينة */
+    var durMin = hours * 60 + minutes;
+    var wkey = workers.map(function(w){ return lifeTechKey(w.name || w.code); }).join('+');
+    if (realCode){
+      var key = lifeKey(date, code, wkey, durMin, fault);
+      if (seen[key]){ res.dup++; return; }
+      seen[key] = 1;
+    } else {
+      var nkey = lifeKey(date, deptId, wkey, durMin, fault);
+      if (seenNoCode[nkey]){ res.dup++; return; }
+      seenNoCode[nkey] = 1;
+    }
+
+    /* النوع */
+    var typeRaw = map.type >= 0 ? lifeCell(r, map.type) : '';
+    var type = 'other';
+    if (/وقائ|وقائى/.test(typeRaw)) type = 'preventive';
+    else if (/فجائ|فجائى/.test(typeRaw)) type = 'sudden';
+    else if (/مشاريع/.test(typeRaw)) type = 'project';
+    if (type === 'other') res.unclassified++;
+
+    workers.forEach(function(w){
+      if (w.name){ var k = lifeTechKey(w.name); res.techUsed[k] = w.name; }
+    });
+
+    var rec = {
+      id: uuid(),
+      no: ++seq,
+      date: date,
+      deptId: deptId,
+      machineId: mch ? mch.id : '',
+      machineCode: code,
+      type: type,
+      woType: type,
+      status: 'closed',
+      priority: 'medium',
+      owner: owner,
+      ownerId: '',
+      hours: hours,
+      minutes: minutes,
+      desc: fault.slice(0, 300),
+      action: '',
+      tech: owner,
+      openedAt: date,
+      closedAt: date,
+      parts: [],
+      workers: workers,
+      note: (map.parts >= 0 ? lifeCell(r, map.parts) : '').slice(0, 300),
+      flag: flag,
+      hist: true,
+      planRef: null,
+      createdAt: nowISO(),
+      updatedAt: nowISO()
+    };
+    db.orders.push(rec);
+    addedIds.push(rec.id);
+    res.added++;
+    dates.push(date);
+  });
+
+  db.seq = seq;
+  db.updatedAt = nowISO();
+  if (!Store.save()){
+    /* المساحة مش كافية: بنشيل اللي اتضاف وبنرجع زي ما كان */
+    db.orders = db.orders.filter(function(o){ return addedIds.indexOf(o.id) < 0; });
+    db.seq = seq - res.added;
+    res.quota = true;
+    res.quotaAdded = res.added;
+    res.added = 0;
+    Store.save();
+    return res;
+  }
+
+  /* سجل الفنيين من الأسماء المستخدمة */
+  Object.keys(res.techUsed).forEach(function(k){
+    if (techExisting[k] || newTechs[k]) return;
+    newTechs[k] = res.techUsed[k];
+  });
+  Object.keys(newTechs).forEach(function(k){
+    var t = Store.addTech({ code:'', name:newTechs[k], deptId:'', phone:'' });
+    if (t) res.techsAdded++;
+  });
+  Store.linkTechnicians();
+
+  if (dates.length){
+    dates.sort();
+    res.firstDate = dates[0];
+    res.lastDate = dates[dates.length - 1];
+  }
+  try { res.dbKb = Math.round((localStorage.getItem('mnt_db_v1') || '').length / 1024); } catch (e){ res.dbKb = 0; }
+  return res;
+}
+function renderLifeResult(res){
+  if (res.quota){
+    openSheet('<h3>مش قادر أحفظ</h3>' +
+      '<div class="note">المساحة على الموبايل مش كافية لاستيراد ' + fmtInt(res.total) + ' صف. مفيش حاجة اتغيرت — الداتا القديمة زي ما هي.</div>' +
+      '<p class="hint" style="margin-top:10px">الحل: صدّر نسخة احتياطية من الإعدادات، امسح الأعطال القديمة اللي مش محتاجها، وبعدين استورد تاني.</p>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px" id="impDone">تم</button>');
+    $('impDone').onclick = closeSheet;
+    return;
+  }
+  var unm = Object.keys(res.unmatchedMachines);
+  var und = Object.keys(res.unmatchedDepts);
+  openSheet(
+    '<h3>نتيجة استيراد كارتة الحياة</h3>' +
+    '<div class="kv"><span>صفوف في الشيت</span><span>' + fmtInt(res.total) + '</span></div>' +
+    '<div class="kv"><span>اتضاف كأمر شغل</span><span>' + fmtInt(res.added) + '</span></div>' +
+    '<div class="kv"><span>— مكرر (نفس التاريخ والماكينة والفني والمدة والعطل)</span><span>' + fmtInt(res.dup) + '</span></div>' +
+    '<div class="kv"><span>— صفوف فاضية أو عناوين/إجماليات</span><span>' + fmtInt(res.placeholder) + '</span></div>' +
+    '<div class="kv"><span>— من غير تاريخ</span><span>' + fmtInt(res.noDate) + '</span></div>' +
+    '<div class="kv"><span>— تاريخ 1900 أو أقدم</span><span>' + fmtInt(res.oldDate) + '</span></div>' +
+    '<div class="kv"><span>من غير كود ماكينة (اتسجلوا «غير محدد»)</span><span>' + fmtInt(res.noMachine) + '</span></div>' +
+    '<div class="kv"><span>ماكينات مش موجودة في التطبيق</span><span>' + fmtInt(unm.length) + '</span></div>' +
+    (unm.length ? '<p class="hint">' + unm.slice(0, 12).map(function(k){ return esc(k) + ' (' + res.unmatchedMachines[k] + ')'; }).join(' · ') + (unm.length > 12 ? ' …' : '') + '</p>' : '') +
+    '<div class="kv"><span>أقسام مش معروفة</span><span>' + fmtInt(und.length) + '</span></div>' +
+    (und.length ? '<p class="hint">' + und.map(function(k){ return esc(k) + ' (' + res.unmatchedDepts[k] + ')'; }).join(' · ') + '</p>' : '') +
+    '<div class="kv"><span>فنيين اتضافوا للسجل</span><span>' + fmtInt(res.techsAdded) + '</span></div>' +
+    '<div class="kv"><span>مدة غير منطقية (اتسجلت زي ما هي)</span><span>' + fmtInt(res.flaggedN) + '</span></div>' +
+    (res.flagged.length ? '<p class="hint">' + res.flagged.map(esc).join(' · ') + '</p>' : '') +
+    '<div class="kv"><span>نوع غير محدد (متسجلين «غير مصنف»)</span><span>' + fmtInt(res.unclassified) + '</span></div>' +
+    (res.bothN ? '<p class="hint">' + fmtInt(res.bothN) + ' صف فيهم دقايق وساعات مع بعض — اتاخد الأكبر منهم.</p>' : '') +
+    '<div class="kv"><span>من تاريخ</span><span>' + (res.firstDate ? fmtDate(res.firstDate) : '—') + '</span></div>' +
+    '<div class="kv"><span>إلى تاريخ</span><span>' + (res.lastDate ? fmtDate(res.lastDate) : '—') + '</span></div>' +
+    '<div class="kv"><span>حجم الداتا بعد الاستيراد</span><span>' + fmtInt(res.dbKb) + ' كيلوبايت</span></div>' +
+    (res.dbKb > 4000 ? '<div class="note" style="margin-top:10px">الداتا كبرت. لو الموبايل اشتكى، امسح أعطال قديمة أو صدّر نسخة واحفظها.</div>' : '') +
+    '<button class="btn btn-primary btn-block" style="margin-top:14px" id="impDone">تم</button>'
+  );
+  $('impDone').onclick = function(){
+    closeSheet();
+    renderList();
+    showToast('اتضاف ' + fmtInt(res.added) + ' أمر شغل');
+  };
 }
 </script>
 
@@ -1598,7 +4321,7 @@ function boot(){
   renderList();
   renderReport();
   renderSettings();
-  $('appVer').textContent = 'الإصدار 1.0 · شغال من غير نت · الداتا محفوظة على الموبايل.';
+  $('appVer').textContent = 'الإصدار 1.1 · شغال من غير نت · الداتا محفوظة على الموبايل.';
   if ('serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
     navigator.serviceWorker.register('sw.js').then(function(){
@@ -1611,7 +4334,12 @@ boot();
 /* للاختبار الآلي */
 window.__app = {
   Store: Store, state: state, go: go, roundHours: roundHours, weekOf: weekOf,
-  weekTotals: weekTotals, deptTotals: deptTotals, buildWeeklyXlsx: buildWeeklyXlsx, fmtH: fmtH
+  weekTotals: weekTotals, deptTotals: deptTotals, buildWeeklyXlsx: buildWeeklyXlsx, fmtH: fmtH,
+  parseWorkbook: parseWorkbook, parseXlsx: parseXlsx, normDept: normDept, matchDept: matchDept,
+  LIFE_DEPT_ALIAS: LIFE_DEPT_ALIAS, LIFE: LIFE, lifeApply: lifeApply, lifePrepare: lifePrepare,
+  deptName: deptName, openOrderSheet: openOrderSheet, totalMinutes: totalMinutes, fmtDate: fmtDate,
+  kpiMtbf: kpiMtbf, topMachines: topMachines, kpiAvailability: kpiAvailability, workingDaysIn: workingDaysIn,
+  renderKpi: renderKpi, lifeKey: lifeKey, lifeWorkersKey: lifeWorkersKey
 };
 </script>
 </body>

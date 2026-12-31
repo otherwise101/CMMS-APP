@@ -1,5 +1,5 @@
 /* صيانة البطانية — كاش التطبيق عشان يفتح من غير نت */
-var CACHE = 'mnt-v1';
+var CACHE = 'mnt-v6';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-512.png'];
 
 self.addEventListener('install', function(e){
